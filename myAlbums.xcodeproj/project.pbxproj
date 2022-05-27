@@ -35,6 +35,16 @@
 		B32C93252840D4E00071F37D /* MainViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32C93242840D4E00071F37D /* MainViewModel.swift */; };
 		B32C93272840D5000071F37D /* MainInteractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32C93262840D5000071F37D /* MainInteractor.swift */; };
 		B32C932B2840E4490071F37D /* MainViewModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32C932A2840E4490071F37D /* MainViewModelProtocol.swift */; };
+		B32C93352840FFD50071F37D /* AlbumPhotosWireFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32C93342840FFD50071F37D /* AlbumPhotosWireFrame.swift */; };
+		B32C93372840FFF20071F37D /* AlbumPhotosModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32C93362840FFF20071F37D /* AlbumPhotosModule.swift */; };
+		B32C9339284100230071F37D /* PhotoModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32C9338284100230071F37D /* PhotoModel.swift */; };
+		B32C933C284100520071F37D /* PhotoCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = B32C933B284100520071F37D /* PhotoCell.xib */; };
+		B32C933E284100700071F37D /* PhotoCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32C933D284100700071F37D /* PhotoCell.swift */; };
+		B32C93402841008C0071F37D /* AlbumPhotosView.xib in Resources */ = {isa = PBXBuildFile; fileRef = B32C933F2841008C0071F37D /* AlbumPhotosView.xib */; };
+		B32C9342284100A90071F37D /* AlbumPhotosView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32C9341284100A90071F37D /* AlbumPhotosView.swift */; };
+		B32C9344284100CE0071F37D /* AlbumPhotosViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32C9343284100CE0071F37D /* AlbumPhotosViewModel.swift */; };
+		B32C9346284100F10071F37D /* AlbumPhotosInteractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32C9345284100F10071F37D /* AlbumPhotosInteractor.swift */; };
+		B32C9348284101AF0071F37D /* AlbumPhotosViewModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32C9347284101AF0071F37D /* AlbumPhotosViewModelProtocol.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -66,6 +76,16 @@
 		B32C93242840D4E00071F37D /* MainViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewModel.swift; sourceTree = "<group>"; };
 		B32C93262840D5000071F37D /* MainInteractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainInteractor.swift; sourceTree = "<group>"; };
 		B32C932A2840E4490071F37D /* MainViewModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewModelProtocol.swift; sourceTree = "<group>"; };
+		B32C93342840FFD50071F37D /* AlbumPhotosWireFrame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumPhotosWireFrame.swift; sourceTree = "<group>"; };
+		B32C93362840FFF20071F37D /* AlbumPhotosModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumPhotosModule.swift; sourceTree = "<group>"; };
+		B32C9338284100230071F37D /* PhotoModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoModel.swift; sourceTree = "<group>"; };
+		B32C933B284100520071F37D /* PhotoCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = PhotoCell.xib; sourceTree = "<group>"; };
+		B32C933D284100700071F37D /* PhotoCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoCell.swift; sourceTree = "<group>"; };
+		B32C933F2841008C0071F37D /* AlbumPhotosView.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = AlbumPhotosView.xib; sourceTree = "<group>"; };
+		B32C9341284100A90071F37D /* AlbumPhotosView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumPhotosView.swift; sourceTree = "<group>"; };
+		B32C9343284100CE0071F37D /* AlbumPhotosViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumPhotosViewModel.swift; sourceTree = "<group>"; };
+		B32C9345284100F10071F37D /* AlbumPhotosInteractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumPhotosInteractor.swift; sourceTree = "<group>"; };
+		B32C9347284101AF0071F37D /* AlbumPhotosViewModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumPhotosViewModelProtocol.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -156,6 +176,7 @@
 			isa = PBXGroup;
 			children = (
 				B32C93072840D2770071F37D /* Main */,
+				B32C932C2840FF540071F37D /* Album Photos */,
 			);
 			path = Modules;
 			sourceTree = "<group>";
@@ -259,6 +280,87 @@
 			path = HeaderCell;
 			sourceTree = "<group>";
 		};
+		B32C932C2840FF540071F37D /* Album Photos */ = {
+			isa = PBXGroup;
+			children = (
+				B32C93312840FF820071F37D /* Router */,
+				B32C93302840FF7E0071F37D /* Entity */,
+				B32C932F2840FF7B0071F37D /* View */,
+				B32C932E2840FF780071F37D /* ViewModel */,
+				B32C932D2840FF750071F37D /* Interactor */,
+			);
+			path = "Album Photos";
+			sourceTree = "<group>";
+		};
+		B32C932D2840FF750071F37D /* Interactor */ = {
+			isa = PBXGroup;
+			children = (
+				B32C9345284100F10071F37D /* AlbumPhotosInteractor.swift */,
+			);
+			path = Interactor;
+			sourceTree = "<group>";
+		};
+		B32C932E2840FF780071F37D /* ViewModel */ = {
+			isa = PBXGroup;
+			children = (
+				B32C9343284100CE0071F37D /* AlbumPhotosViewModel.swift */,
+				B32C9347284101AF0071F37D /* AlbumPhotosViewModelProtocol.swift */,
+			);
+			path = ViewModel;
+			sourceTree = "<group>";
+		};
+		B32C932F2840FF7B0071F37D /* View */ = {
+			isa = PBXGroup;
+			children = (
+				B32C933A2841003E0071F37D /* Cell */,
+				B32C933F2841008C0071F37D /* AlbumPhotosView.xib */,
+				B32C9341284100A90071F37D /* AlbumPhotosView.swift */,
+			);
+			name = View;
+			sourceTree = "<group>";
+		};
+		B32C93302840FF7E0071F37D /* Entity */ = {
+			isa = PBXGroup;
+			children = (
+				B32C9338284100230071F37D /* PhotoModel.swift */,
+			);
+			path = Entity;
+			sourceTree = "<group>";
+		};
+		B32C93312840FF820071F37D /* Router */ = {
+			isa = PBXGroup;
+			children = (
+				B32C93332840FFBB0071F37D /* WireFrame */,
+				B32C93322840FFB70071F37D /* Module */,
+			);
+			path = Router;
+			sourceTree = "<group>";
+		};
+		B32C93322840FFB70071F37D /* Module */ = {
+			isa = PBXGroup;
+			children = (
+				B32C93362840FFF20071F37D /* AlbumPhotosModule.swift */,
+			);
+			path = Module;
+			sourceTree = "<group>";
+		};
+		B32C93332840FFBB0071F37D /* WireFrame */ = {
+			isa = PBXGroup;
+			children = (
+				B32C93342840FFD50071F37D /* AlbumPhotosWireFrame.swift */,
+			);
+			path = WireFrame;
+			sourceTree = "<group>";
+		};
+		B32C933A2841003E0071F37D /* Cell */ = {
+			isa = PBXGroup;
+			children = (
+				B32C933B284100520071F37D /* PhotoCell.xib */,
+				B32C933D284100700071F37D /* PhotoCell.swift */,
+			);
+			name = Cell;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -325,7 +427,9 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B32C933C284100520071F37D /* PhotoCell.xib in Resources */,
 				B32C92DF2840CAEA0071F37D /* LaunchScreen.storyboard in Resources */,
+				B32C93402841008C0071F37D /* AlbumPhotosView.xib in Resources */,
 				B32C93192840D3FC0071F37D /* HeaderCell.xib in Resources */,
 				B32C92DC2840CAEA0071F37D /* Assets.xcassets in Resources */,
 				B32C931D2840D4490071F37D /* AlbumCell.xib in Resources */,
@@ -341,26 +445,34 @@
 			buildActionMask = 2147483647;
 			files = (
 				B32C93142840D39C0071F37D /* ProfileModel.swift in Sources */,
+				B32C933E284100700071F37D /* PhotoCell.swift in Sources */,
 				B32C93232840D4B10071F37D /* MainView.swift in Sources */,
 				B32C92FB2840CE7F0071F37D /* UIView+Helper.swift in Sources */,
 				B32C93272840D5000071F37D /* MainInteractor.swift in Sources */,
 				B32C92F72840CE390071F37D /* UICollectionView+Helper.swift in Sources */,
+				B32C93352840FFD50071F37D /* AlbumPhotosWireFrame.swift in Sources */,
+				B32C9339284100230071F37D /* PhotoModel.swift in Sources */,
 				B32C92F12840CD5B0071F37D /* AlamofireAdaptor.swift in Sources */,
 				B32C931F2840D46B0071F37D /* AlbumCell.swift in Sources */,
 				B32C931B2840D4260071F37D /* HeaderCell.swift in Sources */,
 				B32C92EE2840CD2A0071F37D /* NetworkInterface.swift in Sources */,
 				B32C92FF2840CEEA0071F37D /* String+Helper.swift in Sources */,
 				B32C92F32840CDD50071F37D /* UIViewController+Helper.swift in Sources */,
+				B32C9344284100CE0071F37D /* AlbumPhotosViewModel.swift in Sources */,
 				B32C92EC2840CD080071F37D /* CoreNetwork.swift in Sources */,
 				B32C932B2840E4490071F37D /* MainViewModelProtocol.swift in Sources */,
+				B32C9348284101AF0071F37D /* AlbumPhotosViewModelProtocol.swift in Sources */,
 				B32C92F92840CE670071F37D /* UIImageView+Helper.swift in Sources */,
 				B32C93122840D36E0071F37D /* MainModule.swift in Sources */,
 				B32C93252840D4E00071F37D /* MainViewModel.swift in Sources */,
+				B32C9342284100A90071F37D /* AlbumPhotosView.swift in Sources */,
 				B32C92D32840CAE80071F37D /* AppDelegate.swift in Sources */,
 				B32C92FD2840CECF0071F37D /* Int+Helper.swift in Sources */,
 				B32C92F52840CDF40071F37D /* UITableView+Helper.swift in Sources */,
 				B32C92EA2840CCEA0071F37D /* HostService.swift in Sources */,
+				B32C93372840FFF20071F37D /* AlbumPhotosModule.swift in Sources */,
 				B32C93102840D3170071F37D /* MainWireFrame.swift in Sources */,
+				B32C9346284100F10071F37D /* AlbumPhotosInteractor.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
