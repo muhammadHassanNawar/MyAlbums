@@ -23,6 +23,18 @@
 		B32C92FF2840CEEA0071F37D /* String+Helper.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32C92FE2840CEEA0071F37D /* String+Helper.swift */; };
 		B32C93022840CF880071F37D /* Moya in Frameworks */ = {isa = PBXBuildFile; productRef = B32C93012840CF880071F37D /* Moya */; };
 		B32C93052840CFAB0071F37D /* SDWebImage in Frameworks */ = {isa = PBXBuildFile; productRef = B32C93042840CFAB0071F37D /* SDWebImage */; };
+		B32C93102840D3170071F37D /* MainWireFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32C930F2840D3170071F37D /* MainWireFrame.swift */; };
+		B32C93122840D36E0071F37D /* MainModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32C93112840D36E0071F37D /* MainModule.swift */; };
+		B32C93142840D39C0071F37D /* ProfileModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32C93132840D39C0071F37D /* ProfileModel.swift */; };
+		B32C93192840D3FC0071F37D /* HeaderCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = B32C93182840D3FC0071F37D /* HeaderCell.xib */; };
+		B32C931B2840D4260071F37D /* HeaderCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32C931A2840D4260071F37D /* HeaderCell.swift */; };
+		B32C931D2840D4490071F37D /* AlbumCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = B32C931C2840D4490071F37D /* AlbumCell.xib */; };
+		B32C931F2840D46B0071F37D /* AlbumCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32C931E2840D46B0071F37D /* AlbumCell.swift */; };
+		B32C93212840D4900071F37D /* MainView.xib in Resources */ = {isa = PBXBuildFile; fileRef = B32C93202840D4900071F37D /* MainView.xib */; };
+		B32C93232840D4B10071F37D /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32C93222840D4B10071F37D /* MainView.swift */; };
+		B32C93252840D4E00071F37D /* MainViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32C93242840D4E00071F37D /* MainViewModel.swift */; };
+		B32C93272840D5000071F37D /* MainInteractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32C93262840D5000071F37D /* MainInteractor.swift */; };
+		B32C932B2840E4490071F37D /* MainViewModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32C932A2840E4490071F37D /* MainViewModelProtocol.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -42,6 +54,18 @@
 		B32C92FA2840CE7F0071F37D /* UIView+Helper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIView+Helper.swift"; sourceTree = "<group>"; };
 		B32C92FC2840CECE0071F37D /* Int+Helper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Int+Helper.swift"; sourceTree = "<group>"; };
 		B32C92FE2840CEEA0071F37D /* String+Helper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "String+Helper.swift"; sourceTree = "<group>"; };
+		B32C930F2840D3170071F37D /* MainWireFrame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWireFrame.swift; sourceTree = "<group>"; };
+		B32C93112840D36E0071F37D /* MainModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainModule.swift; sourceTree = "<group>"; };
+		B32C93132840D39C0071F37D /* ProfileModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileModel.swift; sourceTree = "<group>"; };
+		B32C93182840D3FC0071F37D /* HeaderCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = HeaderCell.xib; sourceTree = "<group>"; };
+		B32C931A2840D4260071F37D /* HeaderCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeaderCell.swift; sourceTree = "<group>"; };
+		B32C931C2840D4490071F37D /* AlbumCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = AlbumCell.xib; sourceTree = "<group>"; };
+		B32C931E2840D46B0071F37D /* AlbumCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumCell.swift; sourceTree = "<group>"; };
+		B32C93202840D4900071F37D /* MainView.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = MainView.xib; sourceTree = "<group>"; };
+		B32C93222840D4B10071F37D /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
+		B32C93242840D4E00071F37D /* MainViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewModel.swift; sourceTree = "<group>"; };
+		B32C93262840D5000071F37D /* MainInteractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainInteractor.swift; sourceTree = "<group>"; };
+		B32C932A2840E4490071F37D /* MainViewModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewModelProtocol.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -76,9 +100,10 @@
 		B32C92D12840CAE80071F37D /* myAlbums */ = {
 			isa = PBXGroup;
 			children = (
-				B32C92E82840CCA80071F37D /* Network */,
-				B32C92E72840CCA40071F37D /* Extensions */,
 				B32C92E62840CBB40071F37D /* Resources */,
+				B32C92E72840CCA40071F37D /* Extensions */,
+				B32C92E82840CCA80071F37D /* Network */,
+				B32C93062840D2570071F37D /* Modules */,
 			);
 			path = myAlbums;
 			sourceTree = "<group>";
@@ -125,6 +150,113 @@
 				B32C92F02840CD5B0071F37D /* AlamofireAdaptor.swift */,
 			);
 			path = Adapter;
+			sourceTree = "<group>";
+		};
+		B32C93062840D2570071F37D /* Modules */ = {
+			isa = PBXGroup;
+			children = (
+				B32C93072840D2770071F37D /* Main */,
+			);
+			path = Modules;
+			sourceTree = "<group>";
+		};
+		B32C93072840D2770071F37D /* Main */ = {
+			isa = PBXGroup;
+			children = (
+				B32C930C2840D2B00071F37D /* Router */,
+				B32C930B2840D2AD0071F37D /* Entity */,
+				B32C930A2840D2AA0071F37D /* View */,
+				B32C93092840D2A70071F37D /* ViewModel */,
+				B32C93082840D2A30071F37D /* Interactor */,
+			);
+			path = Main;
+			sourceTree = "<group>";
+		};
+		B32C93082840D2A30071F37D /* Interactor */ = {
+			isa = PBXGroup;
+			children = (
+				B32C93262840D5000071F37D /* MainInteractor.swift */,
+			);
+			path = Interactor;
+			sourceTree = "<group>";
+		};
+		B32C93092840D2A70071F37D /* ViewModel */ = {
+			isa = PBXGroup;
+			children = (
+				B32C93242840D4E00071F37D /* MainViewModel.swift */,
+				B32C932A2840E4490071F37D /* MainViewModelProtocol.swift */,
+			);
+			path = ViewModel;
+			sourceTree = "<group>";
+		};
+		B32C930A2840D2AA0071F37D /* View */ = {
+			isa = PBXGroup;
+			children = (
+				B32C93152840D3CB0071F37D /* Cells */,
+				B32C93202840D4900071F37D /* MainView.xib */,
+				B32C93222840D4B10071F37D /* MainView.swift */,
+			);
+			path = View;
+			sourceTree = "<group>";
+		};
+		B32C930B2840D2AD0071F37D /* Entity */ = {
+			isa = PBXGroup;
+			children = (
+				B32C93132840D39C0071F37D /* ProfileModel.swift */,
+			);
+			path = Entity;
+			sourceTree = "<group>";
+		};
+		B32C930C2840D2B00071F37D /* Router */ = {
+			isa = PBXGroup;
+			children = (
+				B32C930D2840D2F70071F37D /* wireFrame */,
+				B32C930E2840D3020071F37D /* Module */,
+			);
+			path = Router;
+			sourceTree = "<group>";
+		};
+		B32C930D2840D2F70071F37D /* wireFrame */ = {
+			isa = PBXGroup;
+			children = (
+				B32C930F2840D3170071F37D /* MainWireFrame.swift */,
+			);
+			path = wireFrame;
+			sourceTree = "<group>";
+		};
+		B32C930E2840D3020071F37D /* Module */ = {
+			isa = PBXGroup;
+			children = (
+				B32C93112840D36E0071F37D /* MainModule.swift */,
+			);
+			path = Module;
+			sourceTree = "<group>";
+		};
+		B32C93152840D3CB0071F37D /* Cells */ = {
+			isa = PBXGroup;
+			children = (
+				B32C93172840D3D60071F37D /* HeaderCell */,
+				B32C93162840D3D30071F37D /* AlbumCell */,
+			);
+			path = Cells;
+			sourceTree = "<group>";
+		};
+		B32C93162840D3D30071F37D /* AlbumCell */ = {
+			isa = PBXGroup;
+			children = (
+				B32C931C2840D4490071F37D /* AlbumCell.xib */,
+				B32C931E2840D46B0071F37D /* AlbumCell.swift */,
+			);
+			path = AlbumCell;
+			sourceTree = "<group>";
+		};
+		B32C93172840D3D60071F37D /* HeaderCell */ = {
+			isa = PBXGroup;
+			children = (
+				B32C93182840D3FC0071F37D /* HeaderCell.xib */,
+				B32C931A2840D4260071F37D /* HeaderCell.swift */,
+			);
+			path = HeaderCell;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -194,7 +326,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				B32C92DF2840CAEA0071F37D /* LaunchScreen.storyboard in Resources */,
+				B32C93192840D3FC0071F37D /* HeaderCell.xib in Resources */,
 				B32C92DC2840CAEA0071F37D /* Assets.xcassets in Resources */,
+				B32C931D2840D4490071F37D /* AlbumCell.xib in Resources */,
+				B32C93212840D4900071F37D /* MainView.xib in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -205,18 +340,27 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B32C93142840D39C0071F37D /* ProfileModel.swift in Sources */,
+				B32C93232840D4B10071F37D /* MainView.swift in Sources */,
 				B32C92FB2840CE7F0071F37D /* UIView+Helper.swift in Sources */,
+				B32C93272840D5000071F37D /* MainInteractor.swift in Sources */,
 				B32C92F72840CE390071F37D /* UICollectionView+Helper.swift in Sources */,
 				B32C92F12840CD5B0071F37D /* AlamofireAdaptor.swift in Sources */,
+				B32C931F2840D46B0071F37D /* AlbumCell.swift in Sources */,
+				B32C931B2840D4260071F37D /* HeaderCell.swift in Sources */,
 				B32C92EE2840CD2A0071F37D /* NetworkInterface.swift in Sources */,
 				B32C92FF2840CEEA0071F37D /* String+Helper.swift in Sources */,
 				B32C92F32840CDD50071F37D /* UIViewController+Helper.swift in Sources */,
 				B32C92EC2840CD080071F37D /* CoreNetwork.swift in Sources */,
+				B32C932B2840E4490071F37D /* MainViewModelProtocol.swift in Sources */,
 				B32C92F92840CE670071F37D /* UIImageView+Helper.swift in Sources */,
+				B32C93122840D36E0071F37D /* MainModule.swift in Sources */,
+				B32C93252840D4E00071F37D /* MainViewModel.swift in Sources */,
 				B32C92D32840CAE80071F37D /* AppDelegate.swift in Sources */,
 				B32C92FD2840CECF0071F37D /* Int+Helper.swift in Sources */,
 				B32C92F52840CDF40071F37D /* UITableView+Helper.swift in Sources */,
 				B32C92EA2840CCEA0071F37D /* HostService.swift in Sources */,
+				B32C93102840D3170071F37D /* MainWireFrame.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

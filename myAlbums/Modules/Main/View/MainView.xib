@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="19529" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+    <device id="retina6_1" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="19519"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="System colors in document resources" minToolsVersion="11.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <objects>
+        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner" customClass="MainView" customModule="myAlbums" customModuleProvider="target">
+            <connections>
+                <outlet property="ProfileTableView" destination="paG-LW-g2S" id="cGb-IC-RG6"/>
+                <outlet property="loadingView" destination="RXm-gD-cCK" id="fxV-qI-f0S"/>
+                <outlet property="view" destination="inj-ah-Kn6" id="djZ-j2-gvV"/>
+            </connections>
+        </placeholder>
+        <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder"/>
+        <view contentMode="scaleToFill" insetsLayoutMarginsFromSafeArea="NO" id="inj-ah-Kn6">
+            <rect key="frame" x="0.0" y="0.0" width="414" height="896"/>
+            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+            <subviews>
+                <tableView clipsSubviews="YES" tag="1" contentMode="scaleToFill" insetsLayoutMarginsFromSafeArea="NO" alwaysBounceVertical="YES" style="plain" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="1" sectionFooterHeight="1" contentViewInsetsToSafeArea="NO" translatesAutoresizingMaskIntoConstraints="NO" id="paG-LW-g2S">
+                    <rect key="frame" x="0.0" y="44" width="414" height="852"/>
+                    <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                    <color key="separatorColor" white="0.66666666669999997" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                </tableView>
+                <activityIndicatorView hidden="YES" opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" hidesWhenStopped="YES" style="gray" translatesAutoresizingMaskIntoConstraints="NO" id="RXm-gD-cCK">
+                    <rect key="frame" x="177" y="418" width="60" height="60"/>
+                    <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="calibratedRGB"/>
+                    <constraints>
+                        <constraint firstAttribute="height" constant="60" id="KcK-vt-NvR"/>
+                        <constraint firstAttribute="width" constant="60" id="Piw-r0-zDL"/>
+                    </constraints>
+                    <color key="color" white="0.33333333329999998" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                    <userDefinedRuntimeAttributes>
+                        <userDefinedRuntimeAttribute type="number" keyPath="cornerRadius">
+                            <real key="value" value="3"/>
+                        </userDefinedRuntimeAttribute>
+                    </userDefinedRuntimeAttributes>
+                </activityIndicatorView>
+            </subviews>
+            <viewLayoutGuide key="safeArea" id="N5d-0I-Pav"/>
+            <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+            <color key="tintColor" systemColor="labelColor"/>
+            <constraints>
+                <constraint firstItem="RXm-gD-cCK" firstAttribute="centerY" secondItem="inj-ah-Kn6" secondAttribute="centerY" id="3JH-VG-uK6"/>
+                <constraint firstItem="paG-LW-g2S" firstAttribute="leading" secondItem="N5d-0I-Pav" secondAttribute="leading" id="4S5-zi-DnM"/>
+                <constraint firstItem="RXm-gD-cCK" firstAttribute="centerX" secondItem="inj-ah-Kn6" secondAttribute="centerX" id="IGM-ax-zr2"/>
+                <constraint firstAttribute="bottom" secondItem="paG-LW-g2S" secondAttribute="bottom" id="e7t-3N-G1G"/>
+                <constraint firstItem="paG-LW-g2S" firstAttribute="top" secondItem="N5d-0I-Pav" secondAttribute="top" id="mlJ-qf-XAp"/>
+                <constraint firstItem="paG-LW-g2S" firstAttribute="trailing" secondItem="N5d-0I-Pav" secondAttribute="trailing" id="n9b-31-2dF"/>
+            </constraints>
+            <point key="canvasLocation" x="-122" y="57"/>
+        </view>
+    </objects>
+    <resources>
+        <systemColor name="labelColor">
+            <color white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+        </systemColor>
+        <systemColor name="systemBackgroundColor">
+            <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+        </systemColor>
+    </resources>
+</document>
