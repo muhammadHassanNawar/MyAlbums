@@ -75,6 +75,7 @@ extension MainViewModel: MainViewModelProtocol {
     }
     
     func didSelectRowInAlbums(index: Int) {
+        wireFrame?.showAlbumPhotosScreen(albumsModel[index])
     }
     
     func getCellViewModel(index: Int) -> String {

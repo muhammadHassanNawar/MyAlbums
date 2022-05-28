@@ -10,7 +10,7 @@ import Foundation
 final class AlbumPhotosViewModel {
     // MARK: - Private Properties
     private let interactor: AlbumPhotosInteractorProtocol
-    private let wireframe: AlbumPhotosWireFrameProtocol
+    private let wireFrame: AlbumPhotosWireFrameProtocol
     private var album: Album
     private var searchText = ""
     private var photosModel: [AlbumPhoto] = []
@@ -27,8 +27,8 @@ final class AlbumPhotosViewModel {
     
     init(interactor: AlbumPhotosInteractorProtocol = AlbumPhotosInteractor(),
          album: Album,
-         wireframe: AlbumPhotosWireFrame) {
-        self.wireframe = wireframe
+         wireFrame: AlbumPhotosWireFrame) {
+        self.wireFrame = wireFrame
         self.interactor = interactor
         self.album = album
     }
@@ -73,6 +73,10 @@ extension AlbumPhotosViewModel: AlbumPhotosViewModelProtocol {
     func viewDidLoad() {
         isLoading = true
         loadAlbums(userID: 1)
+    }
+    
+    func didSelectItemInCollection(index: Int) {
+        wireFrame.presentPhotoDetailsScreen(photosModel[index].url)
     }
     
     func getCellViewModel(at indexPath: IndexPath) -> String {

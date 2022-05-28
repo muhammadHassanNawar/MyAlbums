@@ -12,7 +12,7 @@ class AlbumPhotosModule {
         guard let viewController = AlbumPhotosView.loadFromNib() else { return nil }
         let wireframe = AlbumPhotosWireFrame()
         wireframe.parentNavigationController = parentNavigationController
-        let viewModel = AlbumPhotosViewModel(album: album, wireframe: wireframe)
+        let viewModel = AlbumPhotosViewModel(album: album, wireFrame: wireframe)
         viewController.viewModel = viewModel
         return viewController
     }

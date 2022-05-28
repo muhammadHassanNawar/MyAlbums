@@ -9,8 +9,12 @@ import UIKit
 
 protocol MainWireFrameProtocol {
     var parentNavigationController: UINavigationController? { get }
+    func showAlbumPhotosScreen(_ album: Album)
 }
 
 class MainWireFrame: MainWireFrameProtocol {
     var parentNavigationController: UINavigationController?
+    func showAlbumPhotosScreen(_ album: Album) {
+        AlbumPhotosWireFrame().showAlbumPhotosScreen(in: parentNavigationController, album: album)
+    }
 }

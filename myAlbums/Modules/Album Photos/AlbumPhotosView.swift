@@ -120,6 +120,10 @@ extension AlbumPhotosView: UICollectionViewDataSource {
         collectionView.dataSource = self
         collectionView.register(cellType)
     }
+    
+    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        viewModel?.didSelectItemInCollection(index: indexPath.item)
+    }
 }
 
 // MARK: - UI Search Bar Setup And Delegate

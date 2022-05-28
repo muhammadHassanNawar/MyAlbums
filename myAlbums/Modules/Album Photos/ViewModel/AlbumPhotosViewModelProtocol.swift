@@ -12,4 +12,5 @@ protocol AlbumPhotosViewModelProtocol: BaseViewModelProtocol {
     func getCellViewModel( at indexPath: IndexPath ) -> String
     func searchBy(searchText: String)
     func cancelSearch()
+    func didSelectItemInCollection(index: Int)
 }
