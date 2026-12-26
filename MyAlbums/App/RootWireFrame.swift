@@ -56,7 +56,7 @@ final class RootWireFrame: LibrarySwitching {
 }
 
 // MARK: - UISplitViewControllerDelegate
-extension RootWireFrame: @preconcurrency UISplitViewControllerDelegate {
+extension RootWireFrame: UISplitViewControllerDelegate {
     /// On the iPhone the app starts with the albums and not with the empty photos column.
     func splitViewController(
         _ splitViewController: UISplitViewController,

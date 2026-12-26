@@ -209,10 +209,15 @@ final class PhotoKitMediaLoader: MediaLoading {
     }
 
     nonisolated static func translate(_ error: Error?, isInCloud: Bool) -> Error {
-        let isNetworkError = (error as NSError?)?.domain == NSURLErrorDomain
-            || [.networkError, .networkAccessRequired].contains((error as? PHPhotosError)?.code)
-        if (error as? PHPhotosError)?.code == .userCancelled { return CancellationError() }
-        return isInCloud || isNetworkError ? LibraryError.cloudUnavailable : LibraryError.photoUnavailable
+        switch (error as? PHPhotosError)?.code {
+        case .userCancelled:
+            return CancellationError()
+        case .networkError, .networkAccessRequired:
+            return LibraryError.cloudUnavailable
+        default:
+            let isNetworkError = (error as NSError?)?.domain == NSURLErrorDomain
+            return isInCloud || isNetworkError ? LibraryError.cloudUnavailable : LibraryError.photoUnavailable
+        }
     }
 
     /// The system usually answers on the main thread, but does not promise it for every request.

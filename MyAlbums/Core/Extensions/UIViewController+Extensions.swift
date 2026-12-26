@@ -16,7 +16,7 @@ extension UIViewController {
             completion(alert?.textFields?.first?.text ?? "")
         }
         confirm.isEnabled = !text.isEmpty
-        alert.addTextField { field in
+        alert.addTextField { [weak confirm] field in
             field.text = text
             field.placeholder = String(localized: "Album name")
             field.accessibilityIdentifier = "AlbumNameField"
