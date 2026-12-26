@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: SwiftLint
+    runs-on: ubuntu-latest
+    container: ghcr.io/realm/swiftlint:0.62.2
+    steps:
+      - uses: actions/checkout@v4
+      - run: swiftlint lint --strict
+
+  test:
+    name: Build and test
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show the Xcode version
+        run: xcodebuild -version
+      - name: Choose a simulator
+        run: |
+          id=$(xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for r in sorted(devices, reverse=True) if "iOS" in r
+                     for d in devices[r] if d["name"].startswith("iPhone")))')
+          echo "DESTINATION=platform=iOS Simulator,id=$id" >> "$GITHUB_ENV"
+      - name: Build
+        run: >
+          xcodebuild build-for-testing -project MyAlbums.xcodeproj -scheme MyAlbums
+          -destination "$DESTINATION" CODE_SIGNING_ALLOWED=NO
+      # The performance and photo library tests need a machine with steady timing and a prepared simulator.
+      - name: Test
+        run: >
+          xcodebuild test-without-building -project MyAlbums.xcodeproj -scheme MyAlbums
+          -destination "$DESTINATION" -resultBundlePath TestResults.xcresult
+          -skip-testing:MyAlbumsUITests/PerformanceUITests
+          -skip-testing:MyAlbumsUITests/PhotoLibraryUITests
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: TestResults
+          path: TestResults.xcresult

@@ -1,0 +1,28 @@
+# Every rule failure fails the build. Exceptions in code are not allowed.
+strict: true
+included:
+  - MyAlbums
+  - MyAlbumsTests
+  - MyAlbumsUITests
+opt_in_rules:
+  - closure_spacing
+  - contains_over_first_not_nil
+  - empty_count
+  - empty_string
+  - explicit_init
+  - fatal_error_message
+  - first_where
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - last_where
+  - overridden_super_call
+  - private_outlet
+  - redundant_nil_coalescing
+  - sorted_first_last
+  - unneeded_parentheses_in_closure_argument
+  - yoda_condition
+line_length: 120
+private_outlet:
+  allow_private_set: true
+identifier_name:
+  excluded: [id]
