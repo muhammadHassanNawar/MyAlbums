@@ -130,7 +130,7 @@ final class AlbumPhotosViewModel: AlbumPhotosViewModelProtocol {
     }
 
     func finishPicking(at indexes: [Int]?) {
-        wireFrame.finishPicking(indexes.map(items))
+        wireFrame.finishPicking(indexes.map { items(at: $0) })
     }
 
     // MARK: - Private methods

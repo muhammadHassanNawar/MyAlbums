@@ -93,6 +93,16 @@ extension UnitTests {
             #expect(viewController.view.findAll(AlbumCell.self).count == 2)
         }
 
+        @Test func albumRowsOfferRenameAndDelete() async throws {
+            let (viewController, window) = try makeScreen()
+            defer { window.close() }
+            try await waitUntil { viewController.viewModel.numberOfAlbums == 2 }
+            let tableView = try #require(viewController.tableView)
+            let row = IndexPath(row: 0, section: AlbumsViewController.Section.albums.rawValue)
+            let swipe = tableView.delegate?.tableView?(tableView, trailingSwipeActionsConfigurationForRowAt: row)
+            #expect(swipe?.actions.map(\.title) == ["Delete Album", "Rename"])
+        }
+
         @Test func undoBannerTakesChangeBack() async throws {
             let (viewController, window) = try makeScreen()
             defer { window.close() }
