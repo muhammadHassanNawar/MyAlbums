@@ -24,7 +24,7 @@ extension UnitTests {
               "url": "https://example.com/600", "thumbnailUrl": "https://example.com/150"}]
             """.utf8)
 
-            let photos: [Photo] = try await service.request(.photos(albumIDs: [3, 4]))
+            let photos: [PhotoResponse] = try await service.request(.photos(albumIDs: [3, 4]))
 
             let address = "https://jsonplaceholder.typicode.com/photos?albumId=3&albumId=4"
             #expect(URLProtocolStub.lastRequestedURL?.absoluteString == address)
@@ -36,7 +36,7 @@ extension UnitTests {
             {"id": 7, "name": "Someone", "address": {"street": "Main St", "city": "Cairo"}}
             """.utf8)
 
-            let user: User = try await service.request(.user(id: 7))
+            let user: UserResponse = try await service.request(.user(id: 7))
 
             #expect(URLProtocolStub.lastRequestedURL?.absoluteString == "https://jsonplaceholder.typicode.com/users/7")
             #expect(user.address.fullAddress == "Main St, Cairo")
@@ -69,7 +69,7 @@ extension UnitTests {
         @Test func cancellationIsNotReportedAsNetworkError() async {
             URLProtocolStub.error = URLError(.cancelled)
             do {
-                let _: [Album] = try await service.request(.albums(userID: 1))
+                let _: [AlbumResponse] = try await service.request(.albums(userID: 1))
                 Issue.record("The request should be cancelled")
             } catch {
                 #expect(error is CancellationError)
@@ -78,7 +78,7 @@ extension UnitTests {
 
         private func assertRequestFails(with expected: NetworkError) async {
             do {
-                let _: [Album] = try await service.request(.albums(userID: 1))
+                let _: [AlbumResponse] = try await service.request(.albums(userID: 1))
                 Issue.record("The request should fail")
             } catch {
                 #expect(error as? NetworkError == expected)

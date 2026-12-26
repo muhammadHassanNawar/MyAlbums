@@ -3,6 +3,7 @@
 //  MyAlbumsTests
 //
 
+import Foundation
 import Testing
 import UIKit
 @testable import MyAlbums
@@ -18,26 +19,27 @@ extension UnitTests {
             configuration.protocolClasses = [HangingURLProtocol.self]
             let service = URLSessionNetworkService(configuration: configuration)
 
-            let task = Task<[Album], Error> { try await service.request(.albums(userID: 1)) }
+            let task = Task<[AlbumResponse], Error> { try await service.request(.albums(userID: 1)) }
             try await waitUntil { HangingURLProtocol.isStarted }
             task.cancel()
+
             try await waitUntil { HangingURLProtocol.isStopped }
+            await #expect(throws: CancellationError.self) { try await task.value }
         }
 
         /// An error that arrives while another screen covers this one must still be visible afterwards.
         @Test func errorIsNotLostWhileAnotherScreenIsPresented() async throws {
-            let interactor = ProfileInteractorMock()
-            interactor.userResult = .failure(NetworkError.offline)
-            let viewModel = ProfileViewModel(userID: 1, interactor: interactor, wireFrame: ProfileWireFrameMock())
-            let viewController = ProfileViewController(viewModel: viewModel)
+            let provider = DemoContentProviderMock()
+            provider.result = .failure(NetworkError.offline)
+            let library = DemoAlbumLibrary.fixture(provider: provider)
+            let viewController = AlbumsModule.build(library: library)
             let window = try TestWindow(showing: viewController)
             defer { window.close() }
 
             viewController.present(UIViewController(), animated: false)
-            viewModel.load()
-            try await Task.sleep(nanoseconds: 500_000_000)
+            try await waitUntil { viewController.view.find(StateView.self) != nil }
             viewController.dismiss(animated: false)
-            try await Task.sleep(nanoseconds: 1_000_000_000)
+            try await waitUntil { viewController.presentedViewController == nil }
 
             #expect(viewController.view.find(StateView.self) != nil, "The error was lost")
         }
