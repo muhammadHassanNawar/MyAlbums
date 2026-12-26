@@ -1,32 +1,26 @@
 <img src="MyAlbums/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-any.png" width="96" alt="My Albums app icon">
 
-# MyAlbums
+# My Albums
 
-An iOS app that shows a user's profile and photo albums. Open an album to browse its photos in a three-column grid, search them by title, then open one to zoom in or share its link.
+[![CI](https://github.com/muhammadHassanNawar/MyAlbums/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/muhammadHassanNawar/MyAlbums/actions/workflows/ci.yml)
+![iOS 15+](https://img.shields.io/badge/iOS-15%2B-blue)
+![Swift 6](https://img.shields.io/badge/Swift-6-orange)
+![License: MIT](https://img.shields.io/badge/License-MIT-green)
 
-It is a UIKit sample project built with **MVVM**, an **interactor** layer for data and a **wireframe** layer for navigation. **Combine** connects the view models to the views.
-
-## Screenshots
-
-| Profile | Album | Search | Photo |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/profile.png" width="200" alt="Profile with the user's name, address and albums"> | <img src="docs/screenshots/album.png" width="200" alt="Album photos in a grid"> | <img src="docs/screenshots/search.png" width="200" alt="Photos filtered by title"> | <img src="docs/screenshots/photo.png" width="200" alt="A single photo with share and close buttons"> |
+A UIKit app for iPhone and iPad that shows the albums of your photo library and helps you keep them tidy. Your photos never leave the device.
 
 ## Features
 
-- **Profile:** name, address and albums of a user picked at random on each launch
-- **Album:** photo grid with search by title, ignoring upper and lower case
-- **Photo:** pinch or double-tap to zoom, drag to move around, and share the link
-- Pull to refresh, and a retry option when a request fails
-- Dark Mode, Dynamic Type and VoiceOver labels
-
-## Requirements
-
-- Xcode 16 or later
-- iOS 15 or later
-- An internet connection
+- Your own and the system's albums, with cover, photo count and search
+- A photo grid that loads only what is on screen, and a viewer with swipe, zoom, Live Photos, video and iCloud progress
+- Create, rename and delete albums. Add, remove and reorder photos, with Undo
+- Two columns on the iPad, with drag and drop from the grid to an album
+- Demo albums that need no access to your photos, with an offline copy
+- English and Arabic, Dark Mode, Dynamic Type and VoiceOver
 
 ## Getting started
+
+You need **Xcode 27** and iOS 15 or later on the device or simulator.
 
 ```bash
 git clone https://github.com/muhammadHassanNawar/MyAlbums.git
@@ -34,68 +28,101 @@ cd MyAlbums
 open MyAlbums.xcodeproj
 ```
 
-Xcode downloads the packages when the project opens. Choose an iPhone simulator and press **⌘R**. To run on a device, first select your own team under **Signing & Capabilities**.
+Xcode downloads the one package when the project opens. Choose a simulator and press **⌘R**.
+
+**To try it with demo data**, tap **Explore the Demo** on the first screen, or choose **Demo Albums** in the **⋯** menu later.
+
+**To run it on a device**, create the file `Config/Signing.local.xcconfig` with your own team. Git ignores this file.
+
+```
+DEVELOPMENT_TEAM = YOUR_TEAM_ID
+```
+
+You find the ID at [developer.apple.com/account](https://developer.apple.com/account) under **Membership details**.
 
 ## Architecture
 
+MVVM, with an interactor for data and a wireframe for navigation.
+
 ```mermaid
 flowchart LR
-    View["View<br/>(view controller + XIB)"] -- user actions --> VM[ViewModel]
+    View["View<br/>(view controller)"] -- user actions --> VM[ViewModel]
     VM -- "state (Combine)" --> View
     VM -- async/await --> Interactor
     VM -- navigation --> WireFrame
-    Interactor --> Network["NetworkServiceProtocol<br/>(Moya)"]
+    Interactor --> Library["AlbumLibrary<br/>(protocol)"]
+    Library --- PK[PhotoKitAlbumLibrary]
+    Library --- Demo[DemoAlbumLibrary]
 ```
 
 | Layer | Responsibility |
 | --- | --- |
-| **View** | Displays state and forwards user actions. Contains no business logic. |
-| **ViewModel** | Holds the screen's state and logic. Does not import UIKit. |
-| **Interactor** | Loads the data the screen needs. |
-| **WireFrame** | Navigates to other screens. |
-| **Module** | Builds a screen and connects its layers. |
-| **Entity** | The models decoded from the API. |
+| **View** | Shows state and forwards user actions |
+| **ViewModel** | Holds the state and logic of a screen. Does not import UIKit |
+| **Interactor** | Loads and edits data through `AlbumLibrary` |
+| **WireFrame** | Navigates to other screens |
+| **Module** | Builds a screen and connects its layers |
 
-Layers depend on protocols, so each one can be replaced by a mock in tests.
+**Why this architecture.** The screens have real logic: permissions, live library changes, editing with undo. Keeping that logic out of the view controllers makes it testable without a photo library. Because PhotoKit is behind one protocol, the same screens show the demo, the tests' data or the real library.
 
-```
-MyAlbums
-├── App            App and scene delegates
-├── Core
-│   ├── Common     Shared state and views
-│   ├── Extensions
-│   └── Network    Endpoints, network service and errors
-├── Modules
-│   ├── Profile
-│   ├── AlbumPhotos
-│   └── PhotoDetails
-└── Resources      Assets, launch screen and Info.plist
-```
+**Trade-offs.** Every screen needs several small types and protocols, and simple actions pass through more than one layer.
+
+| Alternative | Why not |
+| --- | --- |
+| Plain MVC | The permission, change and editing logic would end up in the view controllers |
+| MVVM only | View models would also navigate and talk to PhotoKit |
+| Full VIPER | A presenter adds a layer that the view model already covers |
+| SwiftUI | The project is a UIKit project, and the grid needs exact control over prefetching and batch updates |
+
+## Photo library
+
+- **Permission.** A first screen explains why the app needs access before the system asks. Full access shows everything. With limited access, a banner offers to share more photos. When access is denied, the app links to Settings and offers the demo. When it is restricted, the app explains that it cannot be changed.
+- **Large libraries.** PhotoKit fetch results load details only when they are needed, and the app never copies them into arrays. `PHCachingImageManager` prepares the thumbnails around the visible area at the size of a cell, and requests are cancelled when a cell is reused. The viewer loads at most 4096 pixels on the long side.
+- **Changes.** The app follows changes made in other apps. The grid updates only the cells that changed, so it stays where it is.
+- **Editing.** Removing a photo from an album keeps it in the library. The app never deletes a photo.
+
+## Demo and offline use
+
+The demo uses [JSONPlaceholder](https://jsonplaceholder.typicode.com) and never touches your photos. A copy of the albums is kept for offline use and refreshed after 24 hours. When there is no connection, a banner says how old the copy is. The file has a version, so newer app versions can upgrade it. A damaged file is removed and downloaded again. Images use at most 100 MB and expire after 7 days.
+
+## Privacy
+
+Your photos never leave the device. There are no accounts, ads, analytics or tracking. Logs contain error codes and counts, never album names or photo details. See the [privacy policy](docs/PRIVACY.md).
 
 ## Tests
 
-Press **⌘U** to run everything.
+@@TESTS@@
 
-- **MyAlbumsTests:** view models and the network layer. These use mocks and need no connection.
-- **MyAlbumsUITests:** the full flow from profile to photo, against the live API.
+The UI tests start the app with sample photos drawn by the app itself, so they need neither a server nor a photo library. They cover the main flows, Arabic, the system's accessibility audit and an album of 10,000 photos.
 
-To update the screenshots above, enable `SCREENSHOTS_DIR` in the scheme (**Test → Arguments → Environment Variables**) and run the UI test.
+**CI** runs SwiftLint, the build, the unit tests and the UI tests on every push and pull request to `main`. The performance and photo library tests are left out, because they need a prepared machine.
+
+**SwiftLint** runs in strict mode with the rules in [.swiftlint.yml](.swiftlint.yml). There are no `disable` comments in the code. Run it with `swiftlint lint --strict`.
+
+## Languages and accessibility
+
+All texts are in a String Catalog, in English and Arabic, with the plural forms of both languages. The layout follows the reading direction. Controls have labels, buttons are at least 44 points high, and actions that need a gesture, such as zooming and reordering, are also VoiceOver actions.
+
+## Known limitations
+
+- The UI, accessibility, performance and photo library tests are written but have not been run yet, so there are no performance figures here
+- Edits to the demo albums last until the app closes
+- Undo is not offered after deleting an album
+- Demo images can fail on networks that interfere with HTTPS
+- The Arabic texts have not been reviewed by a second person
 
 ## Dependencies
 
-Managed with Swift Package Manager.
+[SDWebImage](https://github.com/SDWebImage/SDWebImage) loads and caches the demo images. Everything else uses the system's frameworks.
 
-| Package | Used for |
-| --- | --- |
-| [Moya](https://github.com/Moya/Moya) (built on Alamofire) | Network requests |
-| [SDWebImage](https://github.com/SDWebImage/SDWebImage) | Loading and caching images |
+## More documents
 
-## API
+[Improvement plan](docs/IMPROVEMENT_PLAN.md) · [App Store texts](docs/APP_STORE.md) · [Release checklist](docs/RELEASE.md)
 
-Data comes from [JSONPlaceholder](https://jsonplaceholder.typicode.com).
+## Use of AI
 
-| Endpoint | Returns |
-| --- | --- |
-| `GET /users/{id}` | The user |
-| `GET /albums?userId={id}` | The user's albums |
-| `GET /photos?albumId={id}` | The album's photos |
+Large parts of the code, tests and documents were written with Claude, an AI assistant by Anthropic, under the direction of the author.
+
+## License
+
+[MIT](LICENSE)
