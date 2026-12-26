@@ -10,6 +10,7 @@ final class ZoomableImageView: UIScrollView {
     private enum Constants {
         static let doubleTapZoomScale: CGFloat = 2.5
         static let maximumZoomScale: CGFloat = 5
+        static let accessibilityZoomStep: CGFloat = 1.5
     }
 
     let imageView: UIImageView = {
@@ -50,6 +51,24 @@ final class ZoomableImageView: UIScrollView {
         let doubleTap = UITapGestureRecognizer(target: self, action: #selector(handleDoubleTap(_:)))
         doubleTap.numberOfTapsRequired = 2
         addGestureRecognizer(doubleTap)
+        imageView.accessibilityCustomActions = [
+            UIAccessibilityCustomAction(name: String(localized: "Zoom In")) { [weak self] _ in
+                self?.zoomForAccessibility(by: Constants.accessibilityZoomStep) ?? false
+            },
+            UIAccessibilityCustomAction(name: String(localized: "Zoom Out")) { [weak self] _ in
+                self?.zoomForAccessibility(by: 1 / Constants.accessibilityZoomStep) ?? false
+            }
+        ]
+    }
+
+    /// Pinching is not possible with VoiceOver, so zooming is also offered as an action.
+    private func zoomForAccessibility(by factor: CGFloat) -> Bool {
+        let scale = min(max(zoomScale * factor, minimumZoomScale), maximumZoomScale)
+        guard scale != zoomScale else { return false }
+        setZoomScale(scale, animated: false)
+        let percent = Double(scale).formatted(.percent.precision(.fractionLength(0)))
+        UIAccessibility.post(notification: .announcement, argument: String(localized: "Zoom \(percent)"))
+        return true
     }
 
     @objc private func handleDoubleTap(_ gesture: UITapGestureRecognizer) {

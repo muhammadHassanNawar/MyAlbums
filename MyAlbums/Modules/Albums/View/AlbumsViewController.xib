@@ -8,7 +8,7 @@
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <objects>
-        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner" customClass="ProfileViewController" customModule="MyAlbums" customModuleProvider="target">
+        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner" customClass="AlbumsViewController" customModule="MyAlbums" customModuleProvider="target">
             <connections>
                 <outlet property="tableView" destination="paG-LW-g2S" id="cGb-IC-RG6"/>
                 <outlet property="loadingView" destination="RXm-gD-cCK" id="fxV-qI-f0S"/>
@@ -34,7 +34,6 @@
             </subviews>
             <viewLayoutGuide key="safeArea" id="N5d-0I-Pav"/>
             <color key="backgroundColor" systemColor="systemBackgroundColor"/>
-            <color key="tintColor" systemColor="labelColor"/>
             <constraints>
                 <constraint firstItem="RXm-gD-cCK" firstAttribute="centerY" secondItem="inj-ah-Kn6" secondAttribute="centerY" id="3JH-VG-uK6"/>
                 <constraint firstItem="paG-LW-g2S" firstAttribute="leading" secondItem="N5d-0I-Pav" secondAttribute="leading" id="4S5-zi-DnM"/>
@@ -47,9 +46,6 @@
         </view>
     </objects>
     <resources>
-        <systemColor name="labelColor">
-            <color white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-        </systemColor>
         <systemColor name="systemBackgroundColor">
             <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
         </systemColor>
