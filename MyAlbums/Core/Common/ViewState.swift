@@ -5,10 +5,10 @@
 
 import Foundation
 
-/// The state of a screen that loads its content from the network.
-enum ViewState: Equatable {
+/// The state of a screen that loads its content.
+enum ViewState: Equatable, Sendable {
     case idle
     case loading
     case loaded
-    case failed(message: String)
+    case failed(ErrorMessage)
 }

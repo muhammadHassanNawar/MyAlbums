@@ -21,6 +21,7 @@ final class ProfileViewController: UIViewController {
     // MARK: - Properties
     private let viewModel: ProfileViewModelProtocol
     private let refreshControl = UIRefreshControl()
+    private lazy var statePresenter = StatePresenter(container: view)
     private var cancellables = Set<AnyCancellable>()
 
     // MARK: - Lifecycle
@@ -62,15 +63,18 @@ final class ProfileViewController: UIViewController {
     private func render(_ state: ViewState) {
         switch state {
         case .idle:
-            break
+            stopLoading()
         case .loading:
+            statePresenter.hideAll()
             if !refreshControl.isRefreshing { loadingView.startAnimating() }
         case .loaded:
             stopLoading()
             tableView.reloadData()
         case .failed(let message):
             stopLoading()
-            showErrorAlert(message: message) { [weak self] in self?.viewModel.load() }
+            statePresenter.showError(message, hasContent: viewModel.numberOfAlbums > 0) { [weak self] in
+                self?.viewModel.load()
+            }
         }
     }
 

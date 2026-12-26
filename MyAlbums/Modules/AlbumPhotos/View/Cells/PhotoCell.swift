@@ -25,8 +25,12 @@ final class PhotoCell: UICollectionViewCell {
         photoImageView.image = nil
     }
 
-    func configure(with photo: Photo) {
+    /// - Parameter side: The side of the cell, in points.
+    func configure(with photo: Photo, side: CGFloat) {
         accessibilityLabel = photo.title
-        photoImageView.sd_setImage(with: photo.thumbnailUrl, placeholderImage: nil, options: .retryFailed)
+        let pixels = side * traitCollection.displayScale
+        photoImageView.sd_setImage(with: photo.imageURL(fittingPixels: pixels),
+                                   placeholderImage: nil,
+                                   options: .retryFailed)
     }
 }

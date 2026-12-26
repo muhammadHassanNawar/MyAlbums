@@ -15,6 +15,7 @@ final class AlbumPhotosViewModel: AlbumPhotosViewModelProtocol {
     var statePublisher: AnyPublisher<ViewState, Never> { $state.eraseToAnyPublisher() }
     var photosDidChangePublisher: AnyPublisher<Void, Never> { photosDidChange.eraseToAnyPublisher() }
     var numberOfPhotos: Int { visiblePhotos.count }
+    var hasPhotos: Bool { photos?.isEmpty == false }
     var emptyMessage: String? {
         guard let photos = photos, visiblePhotos.isEmpty else { return nil }
         return photos.isEmpty
@@ -55,8 +56,10 @@ final class AlbumPhotosViewModel: AlbumPhotosViewModelProtocol {
             do {
                 let photos = try await interactor.loadPhotos(albumID: album.id)
                 self?.show(photos)
+            } catch is CancellationError {
+                self?.state = .idle
             } catch {
-                self?.state = .failed(message: error.localizedDescription)
+                self?.state = .failed(ErrorMessage(error))
             }
         }
     }

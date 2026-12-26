@@ -23,6 +23,7 @@ final class AlbumPhotosViewController: UIViewController {
     // MARK: - Properties
     private let viewModel: AlbumPhotosViewModelProtocol
     private let refreshControl = UIRefreshControl()
+    private lazy var statePresenter = StatePresenter(container: view)
     private var cancellables = Set<AnyCancellable>()
 
     // MARK: - Lifecycle
@@ -70,14 +71,17 @@ final class AlbumPhotosViewController: UIViewController {
     private func render(_ state: ViewState) {
         switch state {
         case .idle:
-            break
+            stopLoading()
         case .loading:
+            statePresenter.hideAll()
             if !refreshControl.isRefreshing { loadingView.startAnimating() }
         case .loaded:
             stopLoading()
         case .failed(let message):
             stopLoading()
-            showErrorAlert(message: message) { [weak self] in self?.viewModel.load() }
+            statePresenter.showError(message, hasContent: viewModel.hasPhotos) { [weak self] in
+                self?.viewModel.load()
+            }
         }
     }
 
@@ -85,6 +89,12 @@ final class AlbumPhotosViewController: UIViewController {
         emptyLabel.text = viewModel.emptyMessage
         emptyLabel.isHidden = viewModel.emptyMessage == nil
         collectionView.reloadData()
+    }
+
+    private var cellSide: CGFloat {
+        let totalSpacing = Constants.spacing * (Constants.numberOfColumns - 1)
+        // Rounded down so that rounding never pushes the last column to the next row.
+        return max(((collectionView.bounds.width - totalSpacing) / Constants.numberOfColumns).rounded(.down), 0)
     }
 
     private func stopLoading() {
@@ -106,7 +116,7 @@ extension AlbumPhotosViewController: UICollectionViewDataSource {
     func collectionView(_ collectionView: UICollectionView,
                         cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         let cell: PhotoCell = collectionView.dequeueReusableCell(for: indexPath)
-        cell.configure(with: viewModel.photo(at: indexPath.item))
+        cell.configure(with: viewModel.photo(at: indexPath.item), side: cellSide)
         return cell
     }
 }
@@ -116,10 +126,7 @@ extension AlbumPhotosViewController: UICollectionViewDelegateFlowLayout {
     func collectionView(_ collectionView: UICollectionView,
                         layout collectionViewLayout: UICollectionViewLayout,
                         sizeForItemAt indexPath: IndexPath) -> CGSize {
-        let totalSpacing = Constants.spacing * (Constants.numberOfColumns - 1)
-        // Rounded down so that rounding never pushes the last column to the next row.
-        let side = ((collectionView.bounds.width - totalSpacing) / Constants.numberOfColumns).rounded(.down)
-        return CGSize(width: max(side, 0), height: max(side, 0))
+        CGSize(width: cellSide, height: cellSide)
     }
 
     func collectionView(_ collectionView: UICollectionView,

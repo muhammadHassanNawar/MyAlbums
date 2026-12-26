@@ -48,8 +48,10 @@ final class ProfileViewModel: ProfileViewModelProtocol {
                 async let albums = interactor.loadAlbums(userID: userID)
                 let content = try await (user: user, albums: albums)
                 self?.show(user: content.user, albums: content.albums)
+            } catch is CancellationError {
+                self?.state = .idle
             } catch {
-                self?.state = .failed(message: error.localizedDescription)
+                self?.state = .failed(ErrorMessage(error))
             }
         }
     }
