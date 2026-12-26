@@ -9,3 +9,6 @@ build/
 
 # Swift Package Manager
 .build/
+
+# Personal signing settings
+Config/Signing.local.xcconfig

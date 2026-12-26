@@ -1,0 +1,5 @@
+// Your own team is not part of the repository. To run on a device, create the file
+// Config/Signing.local.xcconfig with this line (Git ignores the file):
+//
+//     DEVELOPMENT_TEAM = YOUR_TEAM_ID
+#include? "Signing.local.xcconfig"
