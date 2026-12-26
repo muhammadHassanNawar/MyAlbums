@@ -68,13 +68,13 @@ Progress of the six phases. Statuses: Done, Partly, Open, Blocked. A requirement
 
 | # | Requirement | Status | Proof and notes |
 | --- | --- | --- | --- |
-| 5.1 | Screenshots and video | Open | No screenshots or video, by decision of the owner on 26 December |
+| 5.1 | Screenshots and video | Open | Screenshots of the earlier version. No new ones or video, by decision of the owner on 26 December |
 | 5.2 | README | Done |  |
 | 5.3 | AI disclosure | Done | README |
 | 5.4 | No personal Team ID | Done | `Config/Signing.xcconfig`. The old ID is still in the Git history |
 | 5.5 | MIT License | Partly | The name of the copyright holder is a placeholder |
 | 5.6 | Default branch | Blocked | Needs access to the GitHub settings |
-| 5.7 | Old branches | Done | The three `Feature/` branches have no commits that `main` lacks. They were kept |
+| 5.7 | Old branches | Done | The three `Feature/` branches have no commits that `main` lacks. Removed after the merge |
 | 5.8 | Description and topics | Open | See the final report |
 
 ## Phase 6: Release preparation

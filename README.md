@@ -9,6 +9,14 @@
 
 A UIKit app for iPhone and iPad that shows the albums of your photo library and helps you keep them tidy. Your photos never leave the device.
 
+## Screenshots
+
+These were taken in an earlier version, with demo data. The first screen now shows a cover and a photo count for every album.
+
+| Albums | Album | Search | Photo |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/profile.png" width="200" alt="List of albums with the owner's name and address"> | <img src="docs/screenshots/album.png" width="200" alt="Photos of an album in a grid"> | <img src="docs/screenshots/search.png" width="200" alt="Photos filtered by title"> | <img src="docs/screenshots/photo.png" width="200" alt="A single photo with share and close buttons"> |
+
 ## Features
 
 - Your own and the system's albums, with cover, photo count and search
@@ -74,6 +82,20 @@ flowchart LR
 | Full VIPER | A presenter adds a layer that the view model already covers |
 | SwiftUI | The project is a UIKit project, and the grid needs exact control over prefetching and batch updates |
 
+```
+MyAlbums
+├── App            Start of the app, services and sample data for tests
+├── Core
+│   ├── Common       Shared states and views
+│   ├── Diagnostics  Logging and crash counts
+│   ├── Extensions
+│   ├── Library      Albums and photos, from PhotoKit or the demo
+│   ├── Network      Requests and errors
+│   └── Storage      Offline copy
+├── Modules        Welcome, Albums, AlbumPhotos, PhotoViewer and Privacy
+└── Resources      Texts, assets, launch screen and Info.plist
+```
+
 ## Photo library
 
 - **Permission.** A first screen explains why the app needs access before the system asks. Full access shows everything. With limited access, a banner offers to share more photos. When access is denied, the app links to Settings and offers the demo. When it is restricted, the app explains that it cannot be changed.
@@ -85,15 +107,26 @@ flowchart LR
 
 The demo uses [JSONPlaceholder](https://jsonplaceholder.typicode.com) and never touches your photos. A copy of the albums is kept for offline use and refreshed after 24 hours. When there is no connection, a banner says how old the copy is. The file has a version, so newer app versions can upgrade it. A damaged file is removed and downloaded again. Images use at most 100 MB and expire after 7 days.
 
+| Endpoint | Returns |
+| --- | --- |
+| `GET /users/{id}` | The owner of the demo albums |
+| `GET /albums?userId={id}` | The albums |
+| `GET /photos?albumId={id}` | The photos of an album |
+
 ## Privacy
 
 Your photos never leave the device. There are no accounts, ads, analytics or tracking. Logs contain error codes and counts, never album names or photo details. See the [privacy policy](docs/PRIVACY.md).
 
 ## Tests
 
-@@TESTS@@
+Press **⌘U** to run everything.
+
+- **MyAlbumsTests** covers the view models, screens, network, storage and editing. It uses mocks and needs no connection.
+- **MyAlbumsUITests** walks through the app in the simulator.
 
 The UI tests start the app with sample photos drawn by the app itself, so they need neither a server nor a photo library. They cover the main flows, Arabic, the system's accessibility audit and an album of 10,000 photos.
+
+To take new screenshots, enable `SCREENSHOTS_DIR` in the scheme (**Test › Arguments › Environment Variables**) and run `ScreenshotUITests`.
 
 **CI** runs SwiftLint, the build, the unit tests and the UI tests on every push and pull request to `main`. The performance and photo library tests are left out, because they need a prepared machine.
 
