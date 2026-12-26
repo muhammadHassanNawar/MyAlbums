@@ -16,8 +16,14 @@ protocol ProfileWireFrameProtocol {
 final class ProfileWireFrame: ProfileWireFrameProtocol {
     weak var viewController: UIViewController?
 
+    private let services: AppServices
+
+    init(services: AppServices) {
+        self.services = services
+    }
+
     func showPhotos(of album: Album) {
-        let photosViewController = AlbumPhotosModule.build(album: album)
+        let photosViewController = AlbumPhotosModule.build(album: album, services: services)
         viewController?.navigationController?.pushViewController(photosViewController, animated: true)
     }
 }

@@ -13,10 +13,10 @@ enum ProfileModule {
     /// The API serves users with ids from 1 to 10.
     private static let availableUserIDs = 1...10
 
-    static func build() -> UIViewController {
-        let wireFrame = ProfileWireFrame()
+    static func build(services: AppServices) -> UIViewController {
+        let wireFrame = ProfileWireFrame(services: services)
         let viewModel = ProfileViewModel(userID: Int.random(in: availableUserIDs),
-                                         interactor: ProfileInteractor(),
+                                         interactor: ProfileInteractor(networkService: services.networkService),
                                          wireFrame: wireFrame)
         let viewController = ProfileViewController(viewModel: viewModel)
         wireFrame.viewController = viewController

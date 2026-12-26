@@ -7,13 +7,13 @@
 
 import Foundation
 
-struct User: Decodable, Equatable {
+struct User: Decodable, Equatable, Sendable {
     let id: Int
     let name: String
     let address: Address
 }
 
-struct Address: Decodable, Equatable {
+struct Address: Decodable, Equatable, Sendable {
     let street: String?
     let suite: String?
     let city: String?

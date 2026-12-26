@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct Album: Decodable, Equatable {
+struct Album: Decodable, Equatable, Sendable {
     let id: Int
     let title: String
 }

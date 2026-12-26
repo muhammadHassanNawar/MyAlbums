@@ -15,7 +15,7 @@ protocol ProfileInteractorProtocol {
 final class ProfileInteractor: ProfileInteractorProtocol {
     private let networkService: NetworkServiceProtocol
 
-    init(networkService: NetworkServiceProtocol = MoyaNetworkService()) {
+    init(networkService: NetworkServiceProtocol) {
         self.networkService = networkService
     }
 

@@ -14,11 +14,11 @@ protocol AlbumPhotosInteractorProtocol {
 final class AlbumPhotosInteractor: AlbumPhotosInteractorProtocol {
     private let networkService: NetworkServiceProtocol
 
-    init(networkService: NetworkServiceProtocol = MoyaNetworkService()) {
+    init(networkService: NetworkServiceProtocol) {
         self.networkService = networkService
     }
 
     func loadPhotos(albumID: Int) async throws -> [Photo] {
-        try await networkService.request(.photos(albumID: albumID))
+        try await networkService.request(.photos(albumIDs: [albumID]))
     }
 }
