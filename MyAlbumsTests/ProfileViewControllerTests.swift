@@ -3,41 +3,48 @@
 //  MyAlbumsTests
 //
 
-import XCTest
+import Testing
+import UIKit
 @testable import MyAlbums
 
-@MainActor
-final class ProfileViewControllerTests: XCTestCase {
-    private var window: UIWindow?
+extension UnitTests {
+    @MainActor
+    struct ProfileViewControllerTests {
+        @Test func failedLoadShowsInlineErrorThatCanBeRetried() async throws {
+            let interactor = ProfileInteractorMock()
+            interactor.userResult = .failure(NetworkError.offline)
+            interactor.albumsResult = .success([Album(id: 1, title: "First")])
+            let viewModel = ProfileViewModel(userID: 1, interactor: interactor, wireFrame: ProfileWireFrameMock())
+            let viewController = ProfileViewController(viewModel: viewModel)
+            let window = try TestWindow(showing: viewController)
+            defer { window.close() }
+            try await waitUntil { viewController.view.find(StateView.self) != nil }
 
-    override func tearDown() async throws {
-        window?.isHidden = true
-        window = nil
-    }
+            let texts = viewController.view.findAll(UILabel.self).compactMap(\.text)
+            #expect(texts.contains("No internet connection"))
+            interactor.userResult = .success(.fixture())
+            let buttons = viewController.view.findAll(UIButton.self)
+            let retry = try #require(buttons.first { $0.configuration?.title == "Try Again" })
+            retry.sendActions(for: .primaryActionTriggered)
+            try await waitUntil { viewModel.numberOfAlbums == 1 }
+            #expect(viewController.view.find(StateView.self) == nil)
+        }
 
-    func testFailedLoadShowsAlertWithRetry() async throws {
-        let interactor = ProfileInteractorMock()
-        interactor.userResult = .failure(NetworkError.connection)
-        let viewModel = ProfileViewModel(userID: 1, interactor: interactor, wireFrame: ProfileWireFrameMock())
-        let viewController = ProfileViewController(viewModel: viewModel)
-        try show(viewController)
+        @Test func failedRefreshKeepsContentAndShowsBanner() async throws {
+            let interactor = ProfileInteractorMock()
+            interactor.albumsResult = .success([Album(id: 1, title: "First")])
+            let viewModel = ProfileViewModel(userID: 1, interactor: interactor, wireFrame: ProfileWireFrameMock())
+            let viewController = ProfileViewController(viewModel: viewModel)
+            let window = try TestWindow(showing: viewController)
+            defer { window.close() }
+            try await waitUntil { viewModel.numberOfAlbums == 1 }
 
-        let alertAppears = expectation(for: NSPredicate { _, _ in
-            viewController.presentedViewController is UIAlertController
-        }, evaluatedWith: nil)
-        await fulfillment(of: [alertAppears], timeout: 5)
+            interactor.albumsResult = .failure(NetworkError.timeout)
+            viewModel.load()
+            try await waitUntil { viewController.view.find(BannerView.self) != nil }
 
-        let alert = try XCTUnwrap(viewController.presentedViewController as? UIAlertController)
-        XCTAssertEqual(alert.title, "Something went wrong")
-        XCTAssertEqual(alert.message, NetworkError.connection.localizedDescription)
-        XCTAssertEqual(alert.actions.map(\.title), ["Cancel", "Retry"])
-    }
-
-    private func show(_ viewController: UIViewController) throws {
-        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
-        let window = UIWindow(windowScene: scene)
-        window.rootViewController = viewController
-        window.makeKeyAndVisible()
-        self.window = window
+            #expect(viewController.view.find(StateView.self) == nil)
+            #expect(viewModel.numberOfAlbums == 1)
+        }
     }
 }

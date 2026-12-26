@@ -3,20 +3,23 @@
 //  MyAlbumsTests
 //
 
-import XCTest
+import Testing
+import Foundation
 @testable import MyAlbums
 
-@MainActor
-final class PhotoDetailsViewModelTests: XCTestCase {
-    func testActionsAreForwardedToWireFrame() {
-        let photo = Photo.fixture(title: "Red sunset")
-        let wireFrame = PhotoDetailsWireFrameMock()
-        let viewModel = PhotoDetailsViewModel(photo: photo, wireFrame: wireFrame)
+extension UnitTests {
+    @MainActor
+    struct PhotoDetailsViewModelTests {
+        @Test func actionsAreForwardedToWireFrame() {
+            let photo = Photo.fixture(title: "Red sunset")
+            let wireFrame = PhotoDetailsWireFrameMock()
+            let viewModel = PhotoDetailsViewModel(photo: photo, wireFrame: wireFrame)
 
-        viewModel.didTapShare()
-        viewModel.didTapClose()
+            viewModel.didTapShare()
+            viewModel.didTapClose()
 
-        XCTAssertEqual(wireFrame.sharedURLs, [photo.url])
-        XCTAssertEqual(wireFrame.dismissCount, 1)
+            #expect(wireFrame.sharedURLs == [photo.url])
+            #expect(wireFrame.dismissCount == 1)
+        }
     }
 }

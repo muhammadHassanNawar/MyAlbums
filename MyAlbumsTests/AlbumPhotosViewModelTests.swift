@@ -3,94 +3,102 @@
 //  MyAlbumsTests
 //
 
-import XCTest
+import Testing
+import Foundation
 @testable import MyAlbums
 
-@MainActor
-final class AlbumPhotosViewModelTests: XCTestCase {
-    private let photos = [Photo.fixture(title: "Red Sunset"),
-                          Photo.fixture(title: "Blue lake"),
-                          Photo.fixture(title: "sunset at sea")]
+extension UnitTests {
+    @MainActor
+    struct AlbumPhotosViewModelTests {
+        private typealias SUT = (AlbumPhotosViewModel, AlbumPhotosInteractorMock, AlbumPhotosWireFrameMock)
 
-    func testSearchIgnoresCaseAndSurroundingSpaces() async {
-        let (viewModel, _, _) = await makeLoadedSUT()
+        private let photos = [Photo.fixture(title: "Red Sunset"),
+                              Photo.fixture(title: "Blue lake"),
+                              Photo.fixture(title: "sunset at sea")]
 
-        viewModel.search(for: "  SUNSET ")
+        @Test func searchIgnoresCaseAndSurroundingSpaces() async throws {
+            let (viewModel, _, _) = try await makeLoadedSUT()
 
-        XCTAssertEqual(viewModel.numberOfPhotos, 2)
-        XCTAssertEqual(viewModel.photo(at: 1), photos[2])
-    }
+            viewModel.search(for: "  SUNSET ")
 
-    /// The index refers to the search results, not to the full list of photos.
-    func testSelectingSearchResultOpensThatPhoto() async {
-        let (viewModel, _, wireFrame) = await makeLoadedSUT()
-        viewModel.search(for: "lake")
+            #expect(viewModel.numberOfPhotos == 2)
+            #expect(viewModel.photo(at: 1) == photos[2])
+        }
 
-        viewModel.didSelectPhoto(at: 0)
+        /// The index refers to the search results, not to the full list of photos.
+        @Test func selectingSearchResultOpensThatPhoto() async throws {
+            let (viewModel, _, wireFrame) = try await makeLoadedSUT()
+            viewModel.search(for: "lake")
 
-        XCTAssertEqual(wireFrame.shownPhotos, [photos[1]])
-    }
+            viewModel.didSelectPhoto(at: 0)
 
-    func testClearingSearchShowsAllPhotos() async {
-        let (viewModel, _, _) = await makeLoadedSUT()
-        viewModel.search(for: "nothing like this")
-        XCTAssertEqual(viewModel.emptyMessage, "No photos match your search.")
+            #expect(wireFrame.shownPhotos == [photos[1]])
+        }
 
-        viewModel.search(for: "")
+        @Test func clearingSearchShowsAllPhotos() async throws {
+            let (viewModel, _, _) = try await makeLoadedSUT()
+            viewModel.search(for: "nothing like this")
+            #expect(viewModel.emptyMessage == "No photos match your search.")
 
-        XCTAssertNil(viewModel.emptyMessage)
-        XCTAssertEqual(viewModel.numberOfPhotos, 3)
-    }
+            viewModel.search(for: "")
 
-    func testEmptyAlbumIsExplainedOnlyAfterLoading() async {
-        let (viewModel, interactor, _) = makeSUT()
-        interactor.result = .success([])
-        viewModel.search(for: "lake")
-        XCTAssertNil(viewModel.emptyMessage)
+            #expect(viewModel.emptyMessage == nil)
+            #expect(viewModel.numberOfPhotos == 3)
+        }
 
-        await wait(for: .loaded, from: viewModel.statePublisher) { viewModel.load() }
+        @Test func emptyAlbumIsExplainedOnlyAfterLoading() async throws {
+            let (viewModel, interactor, _) = makeSUT()
+            interactor.result = .success([])
+            viewModel.search(for: "lake")
+            #expect(viewModel.emptyMessage == nil)
 
-        XCTAssertEqual(viewModel.emptyMessage, "This album has no photos.")
-    }
+            viewModel.load()
+            try await waitUntil { viewModel.statePublisher.latest == .loaded }
 
-    /// Photos stay on screen when a refresh fails, so a search must still update the grid.
-    func testSearchStillUpdatesAfterFailedRefresh() async {
-        let (viewModel, interactor, _) = await makeLoadedSUT()
-        interactor.result = .failure(TestError())
-        await wait(for: .failed(message: "Test error"), from: viewModel.statePublisher) { viewModel.load() }
+            #expect(viewModel.emptyMessage == "This album has no photos.")
+        }
 
-        var changes = 0
-        let cancellable = viewModel.photosDidChangePublisher.sink { changes += 1 }
-        viewModel.search(for: "lake")
-        cancellable.cancel()
+        /// Photos stay on screen when a refresh fails, so a search must still update the grid.
+        @Test func searchStillUpdatesAfterFailedRefresh() async throws {
+            let (viewModel, interactor, _) = try await makeLoadedSUT()
+            interactor.result = .failure(TestError())
+            viewModel.load()
+            try await waitUntil { viewModel.statePublisher.latest == .failed(ErrorMessage(TestError())) }
 
-        XCTAssertEqual(changes, 1)
-        XCTAssertEqual(viewModel.numberOfPhotos, 1)
-    }
+            var changes = 0
+            let cancellable = viewModel.photosDidChangePublisher.sink { changes += 1 }
+            viewModel.search(for: "lake")
+            cancellable.cancel()
 
-    /// Closing the screen before the photos arrive must be safe and must not leak.
-    func testClosingScreenWhileLoadingReleasesViewModel() async {
-        var viewModel: AlbumPhotosViewModel? = makeSUT().0
-        weak var weakViewModel: AlbumPhotosViewModel?
-        weakViewModel = viewModel
-        viewModel?.load()
-        viewModel = nil
-        XCTAssertNil(weakViewModel)
-    }
+            #expect(changes == 1)
+            #expect(viewModel.numberOfPhotos == 1)
+        }
 
-    private func makeSUT() -> (AlbumPhotosViewModel, AlbumPhotosInteractorMock, AlbumPhotosWireFrameMock) {
-        let interactor = AlbumPhotosInteractorMock()
-        interactor.result = .success(photos)
-        let wireFrame = AlbumPhotosWireFrameMock()
-        let viewModel = AlbumPhotosViewModel(album: Album(id: 1, title: "Album"),
-                                             interactor: interactor,
-                                             wireFrame: wireFrame)
-        return (viewModel, interactor, wireFrame)
-    }
+        /// Closing the screen before the photos arrive must be safe and must not leak.
+        @Test func closingScreenWhileLoadingReleasesViewModel() async throws {
+            var viewModel: AlbumPhotosViewModel? = makeSUT().0
+            weak var weakViewModel: AlbumPhotosViewModel?
+            weakViewModel = viewModel
+            viewModel?.load()
+            viewModel = nil
+            #expect(weakViewModel == nil)
+        }
 
-    private func makeLoadedSUT() async -> (AlbumPhotosViewModel, AlbumPhotosInteractorMock, AlbumPhotosWireFrameMock) {
-        let sut = makeSUT()
-        await wait(for: .loaded, from: sut.0.statePublisher) { sut.0.load() }
-        return sut
+        private func makeSUT() -> SUT {
+            let interactor = AlbumPhotosInteractorMock()
+            interactor.result = .success(photos)
+            let wireFrame = AlbumPhotosWireFrameMock()
+            let viewModel = AlbumPhotosViewModel(album: Album(id: 1, title: "Album"),
+                                                 interactor: interactor,
+                                                 wireFrame: wireFrame)
+            return (viewModel, interactor, wireFrame)
+        }
+
+        private func makeLoadedSUT() async throws -> SUT {
+            let sut = makeSUT()
+            sut.0.load()
+            try await waitUntil { sut.0.statePublisher.latest == .loaded }
+            return sut
+        }
     }
 }

@@ -7,10 +7,10 @@ import Foundation
 
 /// Answers requests locally, so the network layer is tested without a connection.
 final class URLProtocolStub: URLProtocol {
-    static var statusCode = 200
-    static var body = Data()
-    static var error: Error?
-    static var lastRequestedURL: URL?
+    nonisolated(unsafe) static var statusCode = 200
+    nonisolated(unsafe) static var body = Data()
+    nonisolated(unsafe) static var error: Error?
+    nonisolated(unsafe) static var lastRequestedURL: URL?
 
     static func reset() {
         statusCode = 200
