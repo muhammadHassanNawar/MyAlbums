@@ -15,6 +15,7 @@ final class AlbumPhotosViewController: UIViewController {
     let viewModel: AlbumPhotosViewModelProtocol
     private(set) lazy var statePresenter = StatePresenter(container: view)
     private var cancellables = Set<AnyCancellable>()
+    var isSelecting = false
     private var layout: GridLayout { GridLayout(width: collectionView.bounds.width) }
     private var thumbnailPixels: CGFloat { layout.side * traitCollection.displayScale }
 
@@ -31,12 +32,17 @@ final class AlbumPhotosViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = viewModel.title
         navigationItem.largeTitleDisplayMode = .never
         setupCollectionView()
         if viewModel.supportsSearch { setupSearch() }
         bindViewModel()
+        updateButtons()
         viewModel.load()
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        if isSelecting { setSelecting(false) }
     }
 
     override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
@@ -57,6 +63,10 @@ final class AlbumPhotosViewController: UIViewController {
         collectionView.dataSource = self
         collectionView.delegate = self
         collectionView.prefetchDataSource = self
+        collectionView.dragDelegate = self
+        collectionView.dropDelegate = self
+        collectionView.dragInteractionEnabled = !viewModel.isPicker
+        collectionView.allowsMultipleSelection = viewModel.isPicker
         collectionView.alwaysBounceVertical = true
         collectionView.keyboardDismissMode = .onDrag
         collectionView.accessibilityIdentifier = "PhotoGrid"
@@ -74,11 +84,22 @@ final class AlbumPhotosViewController: UIViewController {
     }
 
     private func bindViewModel() {
+        viewModel.titlePublisher
+            .sink { [weak self] title in self?.title = title }
+            .store(in: &cancellables)
         viewModel.statePublisher
             .sink { [weak self] state in self?.render(state) }
             .store(in: &cancellables)
         viewModel.updatePublisher
             .sink { [weak self] update in self?.follow(update) }
+            .store(in: &cancellables)
+        viewModel.undoPublisher
+            .sink { [weak self, viewModel] change in
+                self?.statePresenter.showUndo(for: change, onUndo: { viewModel.undo(change) }, onEnd: {})
+            }
+            .store(in: &cancellables)
+        viewModel.editErrorPublisher
+            .sink { [weak self] message in self?.showAlert(for: message) }
             .store(in: &cancellables)
     }
 
@@ -92,6 +113,7 @@ final class AlbumPhotosViewController: UIViewController {
             loadingView.startAnimating()
         case .loaded:
             loadingView.stopAnimating()
+            updateButtons()
         case .failed(let message):
             loadingView.stopAnimating()
             statePresenter.showError(message, hasContent: viewModel.hasItems) { [weak self] in
@@ -121,6 +143,7 @@ final class AlbumPhotosViewController: UIViewController {
             collectionView.reconfigureItems(at: updated.filter(collectionView.indexPathsForVisibleItems.contains))
         }
         collectionView.backgroundView = viewModel.emptyMessage.map(EmptyLabel.init)
+        updateButtons()
     }
 
     private func items(at indexPaths: [IndexPath]) -> [MediaItem] {
@@ -146,6 +169,7 @@ extension AlbumPhotosViewController: UICollectionViewDataSource, UICollectionVie
                         cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         let cell: MediaCell = collectionView.dequeueReusableCell(for: indexPath)
         cell.configure(with: viewModel.item(at: indexPath.item), side: layout.side, loader: viewModel.mediaLoader)
+        cell.accessibilityCustomActions = moveActions(for: cell)
         return cell
     }
 
@@ -179,7 +203,12 @@ extension AlbumPhotosViewController: UICollectionViewDelegateFlowLayout {
     }
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        guard !isSelecting, !viewModel.isPicker else { return updateButtons() }
         collectionView.deselectItem(at: indexPath, animated: false)
         viewModel.didSelectItem(at: indexPath.item)
+    }
+
+    func collectionView(_ collectionView: UICollectionView, didDeselectItemAt indexPath: IndexPath) {
+        updateButtons()
     }
 }

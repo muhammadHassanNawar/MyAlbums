@@ -2,10 +2,16 @@
 //  AppDelegate.swift
 //  MyAlbums
 //
-//  Created by Mohamed Hassan Nawar on 27/05/2022.
-//
 
 import UIKit
 
 @main
-final class AppDelegate: UIResponder, UIApplicationDelegate {}
+final class AppDelegate: UIResponder, UIApplicationDelegate {
+    private let metricsObserver = MetricsObserver()
+
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        metricsObserver.start()
+        return true
+    }
+}

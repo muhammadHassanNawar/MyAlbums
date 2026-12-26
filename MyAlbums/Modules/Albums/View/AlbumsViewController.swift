@@ -38,7 +38,9 @@ final class AlbumsViewController: UIViewController {
         title = viewModel.title
         setupTableView()
         setupSearch()
+        setupMenus()
         bindViewModel()
+        followAccess()
         viewModel.load(isRefresh: false)
     }
 
@@ -48,6 +50,7 @@ final class AlbumsViewController: UIViewController {
         tableView.register(OwnerCell.self)
         tableView.dataSource = self
         tableView.delegate = self
+        tableView.dropDelegate = self
         tableView.accessibilityIdentifier = "AlbumsTable"
         tableView.refreshControl = refreshControl
         refreshControl.addAction(UIAction { [weak self] _ in self?.viewModel.load(isRefresh: true) },
@@ -72,6 +75,19 @@ final class AlbumsViewController: UIViewController {
         viewModel.albumsDidChangePublisher
             .sink { [weak self] in self?.reloadAlbums() }
             .store(in: &cancellables)
+        viewModel.undoPublisher
+            .sink { [weak self] change in self?.offerUndo(of: change) }
+            .store(in: &cancellables)
+        viewModel.editErrorPublisher
+            .sink { [weak self] message in self?.showAlert(for: message) }
+            .store(in: &cancellables)
+    }
+
+    /// The user may have changed the app's access in Settings.
+    private func followAccess() {
+        NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)
+            .sink { [weak self] _ in self?.viewModel.checkAccess() }
+            .store(in: &cancellables)
     }
 
     // MARK: - Private methods
@@ -84,21 +100,69 @@ final class AlbumsViewController: UIViewController {
             if !refreshControl.isRefreshing { loadingView.startAnimating() }
         case .loaded:
             stopLoading()
+            statePresenter.hideState()
             showNotice()
         case .failed(let message):
             stopLoading()
+            if let content = accessProblem {
+                statePresenter.showState(content)
+                return
+            }
             statePresenter.showError(message, hasContent: viewModel.hasAlbums) { [weak self] in
                 self?.viewModel.load(isRefresh: true)
             }
         }
     }
 
-    private func showNotice() {
-        guard let notice = viewModel.offlineNotice else {
-            statePresenter.hideBanner()
-            return
+    /// Explains what the user can do when the app may not see the photos.
+    private var accessProblem: StateView.Content? {
+        let demo = StateView.Action(title: String(localized: "Explore the Demo")) { [viewModel] in
+            viewModel.use(.demo)
         }
-        statePresenter.showBanner(BannerView(symbolName: "wifi.slash", message: notice))
+        switch viewModel.access {
+        case .denied:
+            return StateView.Content(
+                symbolName: "lock",
+                title: String(localized: "No access to your photos"),
+                message: String(localized: "To see your albums here, allow access to your photos in Settings."),
+                primaryAction: StateView.Action(title: String(localized: "Open Settings")) { [viewModel] in
+                    viewModel.openSettings()
+                },
+                secondaryAction: demo)
+        case .restricted:
+            return StateView.Content(
+                symbolName: "lock",
+                title: String(localized: "Photos are restricted on this device"),
+                message: String(localized: """
+                Screen Time or the organization that manages this device blocks access. You cannot change it here.
+                """),
+                secondaryAction: demo)
+        case .full, .limited, .notDetermined:
+            return nil
+        }
+    }
+
+    private func showNotice() {
+        guard !statePresenter.isShowingUndo else { return }
+        if let notice = viewModel.offlineNotice {
+            statePresenter.showBanner(BannerView(symbolName: "wifi.slash", message: notice))
+        } else if viewModel.access == .limited {
+            let choose = StateView.Action(title: String(localized: "Choose More Photos")) { [viewModel] in
+                viewModel.choosePhotosToShare()
+            }
+            statePresenter.showBanner(BannerView(
+                symbolName: "photo.badge.checkmark",
+                message: String(localized: "The app can only see the photos you shared with it."),
+                action: choose))
+        } else {
+            statePresenter.hideBanner()
+        }
+    }
+
+    private func offerUndo(of change: UndoableChange) {
+        statePresenter.showUndo(for: change,
+                                onUndo: { [viewModel] in viewModel.undo(change) },
+                                onEnd: { [weak self] in self?.showNotice() })
     }
 
     private func reloadAlbums() {

@@ -18,7 +18,7 @@ final class DemoAlbumLibrary: AlbumLibrary {
     }
 
     let mediaLoader: any MediaLoading
-    let supportsItemSearch = true
+    let supportsItemSearch: Bool
     private(set) var access: LibraryAccess
     var changes: AnyPublisher<any LibraryChange, Never> { changeSubject.eraseToAnyPublisher() }
 
@@ -36,11 +36,13 @@ final class DemoAlbumLibrary: AlbumLibrary {
     init(provider: DemoContentProviding,
          mediaLoader: any MediaLoading,
          access: LibraryAccess = .full,
-         accessAfterRequest: LibraryAccess = .full) {
+         accessAfterRequest: LibraryAccess = .full,
+         supportsItemSearch: Bool = true) {
         self.provider = provider
         self.mediaLoader = mediaLoader
         self.access = access
         self.accessAfterRequest = accessAfterRequest
+        self.supportsItemSearch = supportsItemSearch
     }
 
     func requestAccess() async -> LibraryAccess {
@@ -49,6 +51,13 @@ final class DemoAlbumLibrary: AlbumLibrary {
     }
 
     func presentLimitedAccessPicker(from viewController: UIViewController) {}
+
+    #if DEBUG
+    /// Acts out a change that the user makes in Settings.
+    func simulateAccess(_ access: LibraryAccess) {
+        self.access = access
+    }
+    #endif
 
     // MARK: - Reading
     func loadAlbums(isRefresh: Bool) async throws -> AlbumsContent {
@@ -136,8 +145,10 @@ final class DemoAlbumLibrary: AlbumLibrary {
 
     private func publishChange(oldItems: [String: [MediaItem]]) {
         isEdited = true
-        let newItems = Dictionary(uniqueKeysWithValues: albums.map { ($0.id, $0.items) })
-        changeSubject.send(DemoLibraryChange(affectedAlbumIDs: Set(oldItems.keys), newItems: newItems))
+        changeSubject.send(DemoLibraryChange(
+            affectedAlbumIDs: Set(oldItems.keys),
+            titles: Dictionary(uniqueKeysWithValues: albums.map { ($0.id, $0.title) }),
+            newItems: Dictionary(uniqueKeysWithValues: albums.map { ($0.id, $0.items) })))
     }
 
     private static func stored(_ album: DemoContent.Album) -> StoredAlbum {
@@ -161,7 +172,12 @@ final class DemoAlbumLibrary: AlbumLibrary {
 /// Works out what changed by comparing the old and new items.
 struct DemoLibraryChange: LibraryChange {
     let affectedAlbumIDs: Set<String>
+    let titles: [String: String]
     let newItems: [String: [MediaItem]]
+
+    func title(ofAlbumWithID albumID: String) -> String? {
+        titles[albumID]
+    }
 
     func change(for list: any MediaList, inAlbumWithID albumID: String) -> MediaListChange? {
         guard affectedAlbumIDs.contains(albumID) else { return nil }

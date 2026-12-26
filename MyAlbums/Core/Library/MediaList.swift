@@ -15,7 +15,7 @@ protocol MediaList: Sendable {
 }
 
 extension MediaList {
-    var isEmpty: Bool { count == 0 }
+    var isEmpty: Bool { count < 1 }
 }
 
 /// A list that is already in memory. Used for the demo and for search results.

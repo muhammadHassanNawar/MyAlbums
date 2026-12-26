@@ -9,18 +9,33 @@ import UIKit
 final class MediaCell: UICollectionViewCell {
     private let thumbnailView = ThumbnailView(frame: .zero)
     private let badgeView = MediaBadgeView()
+    private let checkmarkView = UIImageView(image: UIImage(systemName: "checkmark.circle.fill"))
+
+    override var isSelected: Bool {
+        didSet {
+            checkmarkView.isHidden = !isSelected
+            thumbnailView.alpha = isSelected ? 0.6 : 1
+            accessibilityTraits = isSelected ? [.image, .button, .selected] : [.image, .button]
+        }
+    }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
         thumbnailView.frame = contentView.bounds
         thumbnailView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         contentView.addSubview(thumbnailView)
-        badgeView.translatesAutoresizingMaskIntoConstraints = false
-        contentView.addSubview(badgeView)
+        checkmarkView.preferredSymbolConfiguration = UIImage.SymbolConfiguration(paletteColors: [.white, .systemBlue])
+        checkmarkView.isHidden = true
+        [badgeView, checkmarkView].forEach {
+            $0.translatesAutoresizingMaskIntoConstraints = false
+            contentView.addSubview($0)
+        }
         NSLayoutConstraint.activate([
             badgeView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 4),
             badgeView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -4),
-            badgeView.trailingAnchor.constraint(lessThanOrEqualTo: contentView.trailingAnchor, constant: -4)
+            badgeView.trailingAnchor.constraint(lessThanOrEqualTo: contentView.trailingAnchor, constant: -4),
+            checkmarkView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -6),
+            checkmarkView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -6)
         ])
         isAccessibilityElement = true
         accessibilityIdentifier = "PhotoCell"

@@ -12,6 +12,8 @@ final class StatePresenter {
     private weak var container: UIView?
     private var stateView: StateView?
     private var bannerView: BannerView?
+    private var undoTimer: Task<Void, Never>?
+    var isShowingUndo: Bool { undoTimer != nil }
 
     init(container: UIView) {
         self.container = container
@@ -52,7 +54,28 @@ final class StatePresenter {
         UIAccessibility.post(notification: .layoutChanged, argument: banner)
     }
 
+    /// Offers to take a change back for a few seconds, or for as long as VoiceOver is on.
+    /// - Parameter onEnd: Runs when the offer is gone, so that the screen can show its own banner again.
+    func showUndo(for change: UndoableChange, onUndo: @escaping () -> Void, onEnd: @escaping () -> Void) {
+        let undo = StateView.Action(title: String(localized: "Undo")) { [weak self] in
+            self?.hideBanner()
+            onUndo()
+            onEnd()
+        }
+        showBanner(BannerView(symbolName: "checkmark.circle", message: change.message, action: undo))
+        undoTimer = Task { [weak self] in
+            repeat {
+                try? await Task.sleep(nanoseconds: 8_000_000_000)
+            } while !Task.isCancelled && UIAccessibility.isVoiceOverRunning
+            guard !Task.isCancelled else { return }
+            self?.hideBanner()
+            onEnd()
+        }
+    }
+
     func hideBanner() {
+        undoTimer?.cancel()
+        undoTimer = nil
         bannerView?.removeFromSuperview()
         bannerView = nil
     }

@@ -10,6 +10,8 @@ import Foundation
 protocol LibraryChange {
     /// What the change means for a list that is on screen. Nil when the list is not affected.
     func change(for list: any MediaList, inAlbumWithID albumID: String) -> MediaListChange?
+    /// The album's current title. Nil when it no longer exists.
+    func title(ofAlbumWithID albumID: String) -> String?
 }
 
 /// How one list of items changed.

@@ -12,6 +12,7 @@ enum LibraryError: Error, Equatable {
     case itemNotFound
     case changeNotAllowed
     case emptyTitle
+    case alreadyInAlbum
     case notEnoughStorage
     case cloudUnavailable
     case photoUnavailable
@@ -26,6 +27,7 @@ extension LibraryError: LocalizedError {
         case .itemNotFound: return String(localized: "This photo no longer exists")
         case .changeNotAllowed: return String(localized: "This album cannot be changed")
         case .emptyTitle: return String(localized: "The album needs a name")
+        case .alreadyInAlbum: return String(localized: "Nothing was added")
         case .notEnoughStorage: return String(localized: "Not enough storage")
         case .cloudUnavailable: return String(localized: "The original is in iCloud")
         case .photoUnavailable: return String(localized: "This photo could not be loaded")
@@ -43,6 +45,8 @@ extension LibraryError: LocalizedError {
             return String(localized: "Albums made by the system are filled automatically.")
         case .emptyTitle:
             return String(localized: "The name cannot be empty.")
+        case .alreadyInAlbum:
+            return String(localized: "The album already has these photos.")
         case .notEnoughStorage:
             return String(localized: "Your device has no room left for this.")
         case .cloudUnavailable:
@@ -58,6 +62,7 @@ extension LibraryError: LocalizedError {
         case .albumNotFound, .itemNotFound: return String(localized: "Go back and choose another one.")
         case .changeNotAllowed: return String(localized: "Choose one of your own albums.")
         case .emptyTitle: return String(localized: "Enter a name and save again.")
+        case .alreadyInAlbum: return String(localized: "Choose other photos.")
         case .notEnoughStorage: return String(localized: "Free up some space, then try again.")
         case .cloudUnavailable: return String(localized: "Check your internet connection, then try again.")
         case .photoUnavailable, .changeFailed: return String(localized: "Wait a moment, then try again.")

@@ -16,11 +16,20 @@ enum GridUpdate {
 
 @MainActor
 protocol AlbumPhotosViewModelProtocol: AnyObject {
-    var title: String { get }
+    var titlePublisher: AnyPublisher<String, Never> { get }
     var statePublisher: AnyPublisher<ViewState, Never> { get }
     var updatePublisher: AnyPublisher<GridUpdate, Never> { get }
+    /// Fires after a change that can be undone.
+    var undoPublisher: AnyPublisher<UndoableChange, Never> { get }
+    /// Fires when a change could not be made.
+    var editErrorPublisher: AnyPublisher<ErrorMessage, Never> { get }
     var mediaLoader: any MediaLoading { get }
     var supportsSearch: Bool { get }
+    /// True when the grid is used to choose photos for an album.
+    var isPicker: Bool { get }
+    var capabilities: AlbumCapabilities { get }
+    /// False while a search hides some of the items.
+    var canReorder: Bool { get }
     var numberOfItems: Int { get }
     /// True when the album has items, even if the search hides them.
     var hasItems: Bool { get }
@@ -31,4 +40,11 @@ protocol AlbumPhotosViewModelProtocol: AnyObject {
     func item(at index: Int) -> MediaItem
     func search(for text: String)
     func didSelectItem(at index: Int)
+
+    func addPhotos()
+    func removeItems(at indexes: [Int])
+    func moveItem(at index: Int, to newIndex: Int)
+    func undo(_ change: UndoableChange)
+    /// Ends choosing photos. Nil when the user cancelled.
+    func finishPicking(at indexes: [Int]?)
 }

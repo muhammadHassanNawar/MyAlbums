@@ -7,19 +7,16 @@ import UIKit
 
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
+    private var rootWireFrame: RootWireFrame?
 
     func scene(_ scene: UIScene,
                willConnectTo session: UISceneSession,
                options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene else { return }
-        let services = AppServices.live()
-        let navigationController = UINavigationController(
-            rootViewController: AlbumsModule.build(library: services.demoLibrary))
-        navigationController.navigationBar.prefersLargeTitles = true
-
         let window = UIWindow(windowScene: windowScene)
-        window.rootViewController = navigationController
-        window.makeKeyAndVisible()
+        let rootWireFrame = RootWireFrame(window: window, services: .make())
+        rootWireFrame.start()
         self.window = window
+        self.rootWireFrame = rootWireFrame
     }
 }

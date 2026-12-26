@@ -19,7 +19,7 @@ struct DemoContent: Codable, Equatable, Sendable {
         let photos: [Photo]
     }
 
-    let owner: UserInfo
+    let owner: UserInfo?
     let albums: [Album]
     /// When the content was downloaded.
     let savedAt: Date

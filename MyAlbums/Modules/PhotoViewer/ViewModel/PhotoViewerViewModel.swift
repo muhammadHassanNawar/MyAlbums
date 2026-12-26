@@ -115,7 +115,7 @@ final class PhotoViewerViewModel: PhotoViewerViewModelProtocol {
     private func follow(_ change: any LibraryChange) {
         guard let listChange = change.change(for: items, inAlbumWithID: albumID) else { return }
         items = listChange.list
-        guard items.count > 0 else {
+        guard !items.isEmpty else {
             wireFrame.close()
             return
         }
