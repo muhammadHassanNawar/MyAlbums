@@ -2,29 +2,21 @@
 //  AlbumPhotosViewController.swift
 //  MyAlbums
 //
-//  Created by Mohamed Hassan Nawar on 27/05/2022.
-//
 
 import Combine
 import UIKit
 
 final class AlbumPhotosViewController: UIViewController {
-    private enum Constants {
-        static let numberOfColumns: CGFloat = 3
-        static let spacing: CGFloat = 2
-    }
-
     // MARK: - Outlets
-    @IBOutlet private weak var searchBar: UISearchBar!
-    @IBOutlet private weak var collectionView: UICollectionView!
+    @IBOutlet private(set) weak var collectionView: UICollectionView!
     @IBOutlet private weak var loadingView: UIActivityIndicatorView!
-    @IBOutlet private weak var emptyLabel: UILabel!
 
     // MARK: - Properties
-    private let viewModel: AlbumPhotosViewModelProtocol
-    private let refreshControl = UIRefreshControl()
-    private lazy var statePresenter = StatePresenter(container: view)
+    let viewModel: AlbumPhotosViewModelProtocol
+    private(set) lazy var statePresenter = StatePresenter(container: view)
     private var cancellables = Set<AnyCancellable>()
+    private var layout: GridLayout { GridLayout(width: collectionView.bounds.width) }
+    private var thumbnailPixels: CGFloat { layout.side * traitCollection.displayScale }
 
     // MARK: - Lifecycle
     init(viewModel: AlbumPhotosViewModelProtocol) {
@@ -41,29 +33,52 @@ final class AlbumPhotosViewController: UIViewController {
         super.viewDidLoad()
         title = viewModel.title
         navigationItem.largeTitleDisplayMode = .never
-        searchBar.delegate = self
         setupCollectionView()
+        if viewModel.supportsSearch { setupSearch() }
         bindViewModel()
         viewModel.load()
     }
 
+    override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
+        super.viewWillTransition(to: size, with: coordinator)
+        // Keeps the same photo in view when the number of columns changes.
+        let center = collectionView.indexPathsForVisibleItems.sorted()
+        let middle = center.isEmpty ? nil : center[center.count / 2]
+        coordinator.animate { [weak self] _ in
+            self?.collectionView.collectionViewLayout.invalidateLayout()
+            guard let middle = middle else { return }
+            self?.collectionView.scrollToItem(at: middle, at: .centeredVertically, animated: false)
+        }
+    }
+
     // MARK: - Setup
     private func setupCollectionView() {
-        collectionView.register(PhotoCell.self)
+        collectionView.register(MediaCell.self)
         collectionView.dataSource = self
         collectionView.delegate = self
+        collectionView.prefetchDataSource = self
+        collectionView.alwaysBounceVertical = true
         collectionView.keyboardDismissMode = .onDrag
-        collectionView.refreshControl = refreshControl
-        refreshControl.addTarget(self, action: #selector(refresh), for: .valueChanged)
+        collectionView.accessibilityIdentifier = "PhotoGrid"
+    }
+
+    private func setupSearch() {
+        let searchController = UISearchController(searchResultsController: nil)
+        searchController.obscuresBackgroundDuringPresentation = false
+        searchController.searchBar.placeholder = String(localized: "Search by title")
+        searchController.searchResultsUpdater = self
+        navigationItem.searchController = searchController
+        navigationItem.hidesSearchBarWhenScrolling = false
+        navigationItem.keepSearchBarStacked()
+        definesPresentationContext = true
     }
 
     private func bindViewModel() {
         viewModel.statePublisher
             .sink { [weak self] state in self?.render(state) }
             .store(in: &cancellables)
-
-        viewModel.photosDidChangePublisher
-            .sink { [weak self] in self?.reloadPhotos() }
+        viewModel.updatePublisher
+            .sink { [weak self] update in self?.follow(update) }
             .store(in: &cancellables)
     }
 
@@ -71,53 +86,75 @@ final class AlbumPhotosViewController: UIViewController {
     private func render(_ state: ViewState) {
         switch state {
         case .idle:
-            stopLoading()
+            loadingView.stopAnimating()
         case .loading:
             statePresenter.hideAll()
-            if !refreshControl.isRefreshing { loadingView.startAnimating() }
+            loadingView.startAnimating()
         case .loaded:
-            stopLoading()
+            loadingView.stopAnimating()
         case .failed(let message):
-            stopLoading()
-            statePresenter.showError(message, hasContent: viewModel.hasPhotos) { [weak self] in
+            loadingView.stopAnimating()
+            statePresenter.showError(message, hasContent: viewModel.hasItems) { [weak self] in
                 self?.viewModel.load()
             }
         }
     }
 
-    private func reloadPhotos() {
-        emptyLabel.text = viewModel.emptyMessage
-        emptyLabel.isHidden = viewModel.emptyMessage == nil
-        collectionView.reloadData()
+    private func follow(_ update: GridUpdate) {
+        switch update {
+        case .reload:
+            collectionView.reloadData()
+        case .batch(let change, let apply):
+            // A grid that is not on screen has nothing to animate.
+            guard collectionView.window != nil else {
+                apply()
+                collectionView.reloadData()
+                break
+            }
+            collectionView.performBatchUpdates {
+                apply()
+                collectionView.deleteItems(at: change.removed.map { IndexPath(item: $0, section: 0) })
+                collectionView.insertItems(at: change.inserted.map { IndexPath(item: $0, section: 0) })
+            }
+            // Only cells that already exist need their content again.
+            let updated = change.updated.map { IndexPath(item: $0, section: 0) }
+            collectionView.reconfigureItems(at: updated.filter(collectionView.indexPathsForVisibleItems.contains))
+        }
+        collectionView.backgroundView = viewModel.emptyMessage.map(EmptyLabel.init)
     }
 
-    private var cellSide: CGFloat {
-        let totalSpacing = Constants.spacing * (Constants.numberOfColumns - 1)
-        // Rounded down so that rounding never pushes the last column to the next row.
-        return max(((collectionView.bounds.width - totalSpacing) / Constants.numberOfColumns).rounded(.down), 0)
+    private func items(at indexPaths: [IndexPath]) -> [MediaItem] {
+        // Prefetching may still ask for items that were just removed.
+        indexPaths.filter { $0.item < viewModel.numberOfItems }.map { viewModel.item(at: $0.item) }
     }
+}
 
-    private func stopLoading() {
-        loadingView.stopAnimating()
-        refreshControl.endRefreshing()
-    }
-
-    @objc private func refresh() {
-        viewModel.load()
+// MARK: - UISearchResultsUpdating
+extension AlbumPhotosViewController: UISearchResultsUpdating {
+    func updateSearchResults(for searchController: UISearchController) {
+        viewModel.search(for: searchController.searchBar.text ?? "")
     }
 }
 
 // MARK: - UICollectionViewDataSource
-extension AlbumPhotosViewController: UICollectionViewDataSource {
+extension AlbumPhotosViewController: UICollectionViewDataSource, UICollectionViewDataSourcePrefetching {
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        viewModel.numberOfPhotos
+        viewModel.numberOfItems
     }
 
     func collectionView(_ collectionView: UICollectionView,
                         cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-        let cell: PhotoCell = collectionView.dequeueReusableCell(for: indexPath)
-        cell.configure(with: viewModel.photo(at: indexPath.item), side: cellSide)
+        let cell: MediaCell = collectionView.dequeueReusableCell(for: indexPath)
+        cell.configure(with: viewModel.item(at: indexPath.item), side: layout.side, loader: viewModel.mediaLoader)
         return cell
+    }
+
+    func collectionView(_ collectionView: UICollectionView, prefetchItemsAt indexPaths: [IndexPath]) {
+        viewModel.mediaLoader.startPreparingThumbnails(for: items(at: indexPaths), pixels: thumbnailPixels)
+    }
+
+    func collectionView(_ collectionView: UICollectionView, cancelPrefetchingForItemsAt indexPaths: [IndexPath]) {
+        viewModel.mediaLoader.stopPreparingThumbnails(for: items(at: indexPaths), pixels: thumbnailPixels)
     }
 }
 
@@ -126,47 +163,23 @@ extension AlbumPhotosViewController: UICollectionViewDelegateFlowLayout {
     func collectionView(_ collectionView: UICollectionView,
                         layout collectionViewLayout: UICollectionViewLayout,
                         sizeForItemAt indexPath: IndexPath) -> CGSize {
-        CGSize(width: cellSide, height: cellSide)
+        CGSize(width: layout.side, height: layout.side)
     }
 
     func collectionView(_ collectionView: UICollectionView,
                         layout collectionViewLayout: UICollectionViewLayout,
                         minimumLineSpacingForSectionAt section: Int) -> CGFloat {
-        Constants.spacing
+        GridLayout.spacing
     }
 
     func collectionView(_ collectionView: UICollectionView,
                         layout collectionViewLayout: UICollectionViewLayout,
                         minimumInteritemSpacingForSectionAt section: Int) -> CGFloat {
-        Constants.spacing
+        GridLayout.spacing
     }
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        viewModel.didSelectPhoto(at: indexPath.item)
-    }
-}
-
-// MARK: - UISearchBarDelegate
-extension AlbumPhotosViewController: UISearchBarDelegate {
-    func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
-        viewModel.search(for: searchText)
-    }
-
-    func searchBarTextDidBeginEditing(_ searchBar: UISearchBar) {
-        searchBar.setShowsCancelButton(true, animated: true)
-    }
-
-    func searchBarTextDidEndEditing(_ searchBar: UISearchBar) {
-        searchBar.setShowsCancelButton(false, animated: true)
-    }
-
-    func searchBarSearchButtonClicked(_ searchBar: UISearchBar) {
-        searchBar.resignFirstResponder()
-    }
-
-    func searchBarCancelButtonClicked(_ searchBar: UISearchBar) {
-        searchBar.text = nil
-        searchBar.resignFirstResponder()
-        viewModel.search(for: "")
+        collectionView.deselectItem(at: indexPath, animated: false)
+        viewModel.didSelectItem(at: indexPath.item)
     }
 }

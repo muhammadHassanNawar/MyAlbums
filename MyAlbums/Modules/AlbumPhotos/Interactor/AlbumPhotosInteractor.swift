@@ -2,23 +2,32 @@
 //  AlbumPhotosInteractor.swift
 //  MyAlbums
 //
-//  Created by Mohamed Hassan Nawar on 27/05/2022.
-//
 
+import Combine
 import Foundation
 
-protocol AlbumPhotosInteractorProtocol {
-    func loadPhotos(albumID: Int) async throws -> [Photo]
+@MainActor
+protocol AlbumPhotosInteractorProtocol: AnyObject {
+    var mediaLoader: any MediaLoading { get }
+    var supportsSearch: Bool { get }
+    var libraryDidChange: AnyPublisher<any LibraryChange, Never> { get }
+
+    func loadItems(inAlbumWithID albumID: String) async throws -> any MediaList
 }
 
+@MainActor
 final class AlbumPhotosInteractor: AlbumPhotosInteractorProtocol {
-    private let networkService: NetworkServiceProtocol
+    private let library: any AlbumLibrary
 
-    init(networkService: NetworkServiceProtocol) {
-        self.networkService = networkService
+    init(library: any AlbumLibrary) {
+        self.library = library
     }
 
-    func loadPhotos(albumID: Int) async throws -> [Photo] {
-        try await networkService.request(.photos(albumIDs: [albumID]))
+    var mediaLoader: any MediaLoading { library.mediaLoader }
+    var supportsSearch: Bool { library.supportsItemSearch }
+    var libraryDidChange: AnyPublisher<any LibraryChange, Never> { library.changes }
+
+    func loadItems(inAlbumWithID albumID: String) async throws -> any MediaList {
+        try await library.loadItems(inAlbumWithID: albumID)
     }
 }

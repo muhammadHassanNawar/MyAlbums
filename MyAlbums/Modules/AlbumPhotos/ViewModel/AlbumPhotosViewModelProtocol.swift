@@ -2,25 +2,33 @@
 //  AlbumPhotosViewModelProtocol.swift
 //  MyAlbums
 //
-//  Created by Mohamed Hassan Nawar on 27/05/2022.
-//
 
 import Combine
+import Foundation
+
+/// How the grid has to follow a change.
+enum GridUpdate {
+    case reload
+    /// Only some cells change. The grid must call `apply` inside its batch update, because the
+    /// number of items may only change there.
+    case batch(MediaListChange, apply: () -> Void)
+}
 
 @MainActor
 protocol AlbumPhotosViewModelProtocol: AnyObject {
     var title: String { get }
     var statePublisher: AnyPublisher<ViewState, Never> { get }
-    /// Fires after the visible photos change, because of a load or a search.
-    var photosDidChangePublisher: AnyPublisher<Void, Never> { get }
-    var numberOfPhotos: Int { get }
-    /// True when the album has photos, even if the search hides them.
-    var hasPhotos: Bool { get }
-    /// Explains why there are no photos to show. Nil while loading and when there are photos.
+    var updatePublisher: AnyPublisher<GridUpdate, Never> { get }
+    var mediaLoader: any MediaLoading { get }
+    var supportsSearch: Bool { get }
+    var numberOfItems: Int { get }
+    /// True when the album has items, even if the search hides them.
+    var hasItems: Bool { get }
+    /// Explains why there is nothing to show. Nil while loading and when there are items.
     var emptyMessage: String? { get }
 
     func load()
-    func photo(at index: Int) -> Photo
+    func item(at index: Int) -> MediaItem
     func search(for text: String)
-    func didSelectPhoto(at index: Int)
+    func didSelectItem(at index: Int)
 }

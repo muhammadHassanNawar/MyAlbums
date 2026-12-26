@@ -12,8 +12,6 @@
             <connections>
                 <outlet property="loadingView" destination="gOj-5T-awt" id="sOp-qC-jEd"/>
                 <outlet property="collectionView" destination="xnD-Pe-HCU" id="d8h-qR-GwW"/>
-                <outlet property="searchBar" destination="WYL-L5-Thu" id="yqC-mf-Z7B"/>
-                <outlet property="emptyLabel" destination="nRs-Lb-0aA" id="nRo-0n-1Aa"/>
                 <outlet property="view" destination="Cb8-qr-3mU" id="JVF-KP-VU8"/>
             </connections>
         </placeholder>
@@ -22,12 +20,8 @@
             <rect key="frame" x="0.0" y="0.0" width="414" height="896"/>
             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
             <subviews>
-                <searchBar contentMode="redraw" searchBarStyle="minimal" text="" placeholder="Search by title" translatesAutoresizingMaskIntoConstraints="NO" id="WYL-L5-Thu">
-                    <rect key="frame" x="0.0" y="44" width="414" height="51"/>
-                    <textInputTraits key="textInputTraits" autocorrectionType="no" returnKeyType="search"/>
-                </searchBar>
                 <collectionView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" dataMode="none" translatesAutoresizingMaskIntoConstraints="NO" id="xnD-Pe-HCU">
-                    <rect key="frame" x="0.0" y="95" width="414" height="801"/>
+                    <rect key="frame" x="0.0" y="0.0" width="414" height="896"/>
                     <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                     <collectionViewFlowLayout key="collectionViewLayout" minimumLineSpacing="0.0" minimumInteritemSpacing="0.0" id="wKV-cs-T8f">
                         <size key="itemSize" width="401" height="54"/>
@@ -37,12 +31,6 @@
                     </collectionViewFlowLayout>
                     <cells/>
                 </collectionView>
-                <label hidden="YES" opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="No photos match your search." textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="nRs-Lb-0aA">
-                    <rect key="frame" x="20" y="143" width="374" height="22"/>
-                    <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
-                    <color key="textColor" systemColor="secondaryLabelColor"/>
-                    <nil key="highlightedColor"/>
-                </label>
                 <activityIndicatorView hidden="YES" opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" hidesWhenStopped="YES" style="medium" translatesAutoresizingMaskIntoConstraints="NO" id="gOj-5T-awt">
                     <rect key="frame" x="177" y="418" width="60" height="60"/>
                     <constraints>
@@ -53,31 +41,18 @@
             </subviews>
             <viewLayoutGuide key="safeArea" id="fhG-ES-a9c"/>
             <color key="backgroundColor" systemColor="systemBackgroundColor"/>
-            <color key="tintColor" systemColor="labelColor"/>
             <constraints>
-                <constraint firstItem="WYL-L5-Thu" firstAttribute="leading" secondItem="fhG-ES-a9c" secondAttribute="leading" id="BAz-M3-0u9"/>
                 <constraint firstItem="gOj-5T-awt" firstAttribute="centerX" secondItem="Cb8-qr-3mU" secondAttribute="centerX" id="J8S-3f-q8R"/>
                 <constraint firstItem="gOj-5T-awt" firstAttribute="centerY" secondItem="Cb8-qr-3mU" secondAttribute="centerY" id="XAf-43-HYf"/>
                 <constraint firstItem="xnD-Pe-HCU" firstAttribute="leading" secondItem="fhG-ES-a9c" secondAttribute="leading" id="cbH-4k-Ynr"/>
-                <constraint firstItem="WYL-L5-Thu" firstAttribute="top" secondItem="fhG-ES-a9c" secondAttribute="top" id="g7I-TA-NmH"/>
                 <constraint firstItem="fhG-ES-a9c" firstAttribute="trailing" secondItem="xnD-Pe-HCU" secondAttribute="trailing" id="kXc-Zm-6hV"/>
                 <constraint firstAttribute="bottom" secondItem="xnD-Pe-HCU" secondAttribute="bottom" id="lmh-Ay-LQU"/>
-                <constraint firstItem="fhG-ES-a9c" firstAttribute="trailing" secondItem="WYL-L5-Thu" secondAttribute="trailing" id="sly-Rk-aUX"/>
-                <constraint firstItem="xnD-Pe-HCU" firstAttribute="top" secondItem="WYL-L5-Thu" secondAttribute="bottom" id="wM3-Bq-JfT"/>
-                <constraint firstItem="nRs-Lb-0aA" firstAttribute="top" secondItem="WYL-L5-Thu" secondAttribute="bottom" constant="48" id="nTp-0n-1Aa"/>
-                <constraint firstItem="nRs-Lb-0aA" firstAttribute="leading" secondItem="fhG-ES-a9c" secondAttribute="leading" constant="20" id="nLd-0n-1Aa"/>
-                <constraint firstItem="fhG-ES-a9c" firstAttribute="trailing" secondItem="nRs-Lb-0aA" secondAttribute="trailing" constant="20" id="nTr-0n-1Aa"/>
+                <constraint firstItem="xnD-Pe-HCU" firstAttribute="top" secondItem="Cb8-qr-3mU" secondAttribute="top" id="wM3-Bq-JfT"/>
             </constraints>
             <point key="canvasLocation" x="1012" y="67"/>
         </view>
     </objects>
     <resources>
-        <systemColor name="labelColor">
-            <color white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-        </systemColor>
-        <systemColor name="secondaryLabelColor">
-            <color red="0.23529411764705882" green="0.23529411764705882" blue="0.2627450980392157" alpha="0.59999999999999998" colorSpace="custom" customColorSpace="sRGB"/>
-        </systemColor>
         <systemColor name="systemBackgroundColor">
             <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
         </systemColor>

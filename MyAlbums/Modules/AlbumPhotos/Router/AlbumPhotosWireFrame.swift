@@ -2,21 +2,26 @@
 //  AlbumPhotosWireFrame.swift
 //  MyAlbums
 //
-//  Created by Mohamed Hassan Nawar on 27/05/2022.
-//
 
 import UIKit
 
 @MainActor
-protocol AlbumPhotosWireFrameProtocol {
-    func showDetails(of photo: Photo)
+protocol AlbumPhotosWireFrameProtocol: AnyObject {
+    func showViewer(for items: any MediaList, startingAt index: Int, albumID: String)
 }
 
 @MainActor
 final class AlbumPhotosWireFrame: AlbumPhotosWireFrameProtocol {
     weak var viewController: UIViewController?
 
-    func showDetails(of photo: Photo) {
-        viewController?.present(PhotoDetailsModule.build(photo: photo), animated: true)
+    private let library: any AlbumLibrary
+
+    init(library: any AlbumLibrary) {
+        self.library = library
+    }
+
+    func showViewer(for items: any MediaList, startingAt index: Int, albumID: String) {
+        let viewer = PhotoViewerModule.build(items: items, startIndex: index, albumID: albumID, library: library)
+        viewController?.present(viewer, animated: true)
     }
 }

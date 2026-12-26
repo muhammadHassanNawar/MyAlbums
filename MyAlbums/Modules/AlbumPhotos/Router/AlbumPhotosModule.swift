@@ -2,18 +2,16 @@
 //  AlbumPhotosModule.swift
 //  MyAlbums
 //
-//  Created by Mohamed Hassan Nawar on 27/05/2022.
-//
 
 import UIKit
 
 /// Builds the album photos screen and connects its layers.
 @MainActor
 enum AlbumPhotosModule {
-    static func build(album: Album, services: AppServices) -> UIViewController {
-        let wireFrame = AlbumPhotosWireFrame()
+    static func build(album: Album, library: any AlbumLibrary) -> UIViewController {
+        let wireFrame = AlbumPhotosWireFrame(library: library)
         let viewModel = AlbumPhotosViewModel(album: album,
-                                             interactor: AlbumPhotosInteractor(networkService: services.networkService),
+                                             interactor: AlbumPhotosInteractor(library: library),
                                              wireFrame: wireFrame)
         let viewController = AlbumPhotosViewController(viewModel: viewModel)
         wireFrame.viewController = viewController

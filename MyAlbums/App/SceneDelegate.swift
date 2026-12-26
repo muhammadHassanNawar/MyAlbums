@@ -12,8 +12,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                willConnectTo session: UISceneSession,
                options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene else { return }
-
-        let navigationController = UINavigationController(rootViewController: ProfileModule.build(services: .live()))
+        let services = AppServices.live()
+        let navigationController = UINavigationController(
+            rootViewController: AlbumsModule.build(library: services.demoLibrary))
         navigationController.navigationBar.prefersLargeTitles = true
 
         let window = UIWindow(windowScene: windowScene)
