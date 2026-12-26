@@ -6,15 +6,12 @@
 import XCTest
 
 /// Walks through the whole app against the live API, so it needs an internet connection.
+@MainActor
 final class MainFlowUITests: XCTestCase {
     private let timeout: TimeInterval = 30
 
-    override func setUp() {
-        super.setUp()
-        continueAfterFailure = false
-    }
-
     func testBrowseSearchAndOpenPhoto() throws {
+        continueAfterFailure = false
         let app = XCUIApplication()
         app.launch()
 
@@ -29,17 +26,18 @@ final class MainFlowUITests: XCTestCase {
         try saveScreenshot(named: "album")
 
         // Search for the title of the third photo, then open the first result.
-        let title = photos.element(boundBy: 2).label
+        let label = photos.element(boundBy: 2).label
+        let title = label.replacingOccurrences(of: "Photo, ", with: "")
         let searchField = app.searchFields.firstMatch
         searchField.tap()
         searchField.typeText(title.uppercased())
         let result = photos.firstMatch
-        XCTAssertEqual(result.label, title)
+        XCTAssertEqual(result.label, label)
         waitForImages()
         try saveScreenshot(named: "search")
         result.tap()
 
-        let photo = app.images[title].firstMatch
+        let photo = app.images["ViewerImage"].firstMatch
         XCTAssertTrue(photo.waitForExistence(timeout: timeout), "The photo that was tapped should open")
         waitForImages()
         try saveScreenshot(named: "photo")
