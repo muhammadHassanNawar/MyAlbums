@@ -32,7 +32,12 @@ extension DemoContent.Photo {
 extension DemoAlbumLibrary {
     /// A library with the fixture content and drawn images.
     static func fixture(provider: DemoContentProviderMock = DemoContentProviderMock(),
-                        mediaLoader: MediaLoaderMock = MediaLoaderMock()) -> DemoAlbumLibrary {
-        DemoAlbumLibrary(provider: provider, mediaLoader: mediaLoader)
+                        mediaLoader: MediaLoaderMock = MediaLoaderMock(),
+                        access: LibraryAccess = .full,
+                        accessAfterRequest: LibraryAccess = .full) -> DemoAlbumLibrary {
+        DemoAlbumLibrary(provider: provider,
+                         mediaLoader: mediaLoader,
+                         access: access,
+                         accessAfterRequest: accessAfterRequest)
     }
 }

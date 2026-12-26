@@ -12,6 +12,7 @@ extension UnitTests {
     @MainActor
     struct AlbumsViewControllerTests {
         private let provider = DemoContentProviderMock()
+        private let switcher = LibrarySwitcherMock()
 
         @Test func showsLoadingThenContent() async throws {
             let (viewController, window) = try makeScreen()
@@ -64,8 +65,53 @@ extension UnitTests {
             #expect(viewController.view.findAll(AlbumCell.self).count == 2)
         }
 
-        private func makeScreen() throws -> (AlbumsViewController, TestWindow) {
-            let built = AlbumsModule.build(library: DemoAlbumLibrary.fixture(provider: provider))
+        @Test func deniedAccessLeadsToSettingsOrDemo() async throws {
+            let (viewController, window) = try makeScreen(access: .denied)
+            defer { window.close() }
+            try await waitUntil { viewController.view.find(StateView.self) != nil }
+            let titles = viewController.view.findAll(UIButton.self).compactMap { $0.configuration?.title }
+            #expect(titles == ["Open Settings", "Explore the Demo"])
+
+            try viewController.view.tapButton(titled: "Explore the Demo")
+            #expect(switcher.source == .demo)
+        }
+
+        @Test func restrictedAccessOffersNoSettings() async throws {
+            let (viewController, window) = try makeScreen(access: .restricted)
+            defer { window.close() }
+            try await waitUntil { viewController.view.find(StateView.self) != nil }
+            let titles = viewController.view.findAll(UIButton.self).compactMap { $0.configuration?.title }
+            #expect(titles == ["Explore the Demo"])
+        }
+
+        @Test func limitedAccessOffersToShareMorePhotos() async throws {
+            let (viewController, window) = try makeScreen(access: .limited)
+            defer { window.close() }
+            try await waitUntil { viewController.view.find(BannerView.self) != nil }
+            let titles = viewController.view.findAll(UIButton.self).compactMap { $0.configuration?.title }
+            #expect(titles.contains("Choose More Photos"))
+            #expect(viewController.view.findAll(AlbumCell.self).count == 2)
+        }
+
+        @Test func undoBannerTakesChangeBack() async throws {
+            let (viewController, window) = try makeScreen()
+            defer { window.close() }
+            try await waitUntil { viewController.viewModel.numberOfAlbums == 2 }
+
+            viewController.viewModel.rename(viewController.viewModel.album(at: 0), to: "Summer")
+            try await waitUntil {
+                viewController.view.find(BannerView.self) != nil
+                    && viewController.viewModel.album(at: 0).title == "Summer"
+            }
+            try viewController.view.tapButton(titled: "Undo")
+            try await waitUntil { viewController.viewModel.album(at: 0).title == "Holiday" }
+            #expect(viewController.view.find(BannerView.self) == nil)
+        }
+
+        private func makeScreen(access: LibraryAccess = .full) throws -> (AlbumsViewController, TestWindow) {
+            let built = AlbumsModule.build(library: DemoAlbumLibrary.fixture(provider: provider, access: access),
+                                           source: .photos,
+                                           switcher: switcher)
             let viewController = try #require(built as? AlbumsViewController)
             let window = try TestWindow(showing: UINavigationController(rootViewController: viewController))
             return (viewController, window)

@@ -17,7 +17,9 @@ extension UnitTests {
 
         init() {
             library = DemoAlbumLibrary.fixture(provider: provider)
-            viewModel = AlbumsViewModel(interactor: AlbumsInteractor(library: library), wireFrame: wireFrame)
+            viewModel = AlbumsViewModel(source: .photos,
+                                        interactor: AlbumsInteractor(library: library),
+                                        wireFrame: wireFrame)
         }
 
         @Test func loadShowsOwnerAndAlbums() async throws {

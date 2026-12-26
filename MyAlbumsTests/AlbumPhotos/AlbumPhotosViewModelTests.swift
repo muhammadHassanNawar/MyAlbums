@@ -78,7 +78,7 @@ extension UnitTests {
         }
 
         private func makeViewModel(for album: Album) -> AlbumPhotosViewModel {
-            AlbumPhotosViewModel(album: album,
+            AlbumPhotosViewModel(content: .album(album),
                                  interactor: AlbumPhotosInteractor(library: library),
                                  wireFrame: wireFrame)
         }

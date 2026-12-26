@@ -32,7 +32,7 @@ extension UnitTests {
             let provider = DemoContentProviderMock()
             provider.result = .failure(NetworkError.offline)
             let library = DemoAlbumLibrary.fixture(provider: provider)
-            let viewController = AlbumsModule.build(library: library)
+            let viewController = AlbumsModule.build(library: library, source: .demo, switcher: nil)
             let window = try TestWindow(showing: viewController)
             defer { window.close() }
 
@@ -56,8 +56,8 @@ final class HangingURLProtocol: URLProtocol {
         isStopped = false
     }
 
-    override class func canInit(with request: URLRequest) -> Bool { true }
-    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override static func canInit(with request: URLRequest) -> Bool { true }
+    override static func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() { Self.isStarted = true }
     override func stopLoading() { Self.isStopped = true }
 }

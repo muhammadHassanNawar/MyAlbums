@@ -87,7 +87,14 @@ final class MediaLoaderMock: MediaLoading {
 final class AlbumsWireFrameMock: AlbumsWireFrameProtocol {
     private(set) var shownAlbums: [Album] = []
 
+    private(set) var chosenSources: [LibrarySource] = []
+    private(set) var settingsCount = 0
+
     func showPhotos(of album: Album) { shownAlbums.append(album) }
+    func showLimitedAccessPicker() {}
+    func openSettings() { settingsCount += 1 }
+    func use(_ source: LibrarySource) { chosenSources.append(source) }
+    func showPrivacy() {}
 }
 
 @MainActor
@@ -97,6 +104,13 @@ final class AlbumPhotosWireFrameMock: AlbumPhotosWireFrameProtocol {
     func showViewer(for items: any MediaList, startingAt index: Int, albumID: String) {
         shownItems.append(items.item(at: index))
     }
+
+    /// What the user "chooses" when the picker opens.
+    var itemsToPick: [MediaItem] = []
+    private(set) var pickedItems: [MediaItem]??
+
+    func showPicker(for album: Album, onPick: @escaping ([MediaItem]) -> Void) { onPick(itemsToPick) }
+    func finishPicking(_ items: [MediaItem]?) { pickedItems = .some(items) }
 }
 
 @MainActor
@@ -106,4 +120,11 @@ final class PhotoViewerWireFrameMock: PhotoViewerWireFrameProtocol {
 
     func showShareSheet(for fileURL: URL) { sharedURLs.append(fileURL) }
     func close() { closeCount += 1 }
+}
+
+@MainActor
+final class LibrarySwitcherMock: LibrarySwitching {
+    private(set) var source: LibrarySource?
+
+    func use(_ source: LibrarySource) { self.source = source }
 }

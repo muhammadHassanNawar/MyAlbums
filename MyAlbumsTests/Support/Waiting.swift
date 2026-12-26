@@ -23,10 +23,10 @@ func waitUntil(timeout: TimeInterval = 5,
     }
 }
 
-extension Publisher where Output == ViewState, Failure == Never {
-    /// The current state of a view model.
-    var latest: ViewState? {
-        var state: ViewState?
+extension Publisher where Failure == Never {
+    /// The value that a new subscriber gets.
+    var latest: Output? {
+        var state: Output?
         sink { state = $0 }.cancel()
         return state
     }
